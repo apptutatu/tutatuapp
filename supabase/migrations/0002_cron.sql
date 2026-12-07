@@ -1,0 +1,11 @@
+-- Ejecuta la función de recordatorios cada hora (requiere extensiones pg_cron y pg_net,
+-- se activan en Supabase → Database → Extensions). Reemplaza TU-PROYECTO y TU-SECRETO.
+-- create extension if not exists pg_cron;
+-- create extension if not exists pg_net;
+-- select cron.schedule('tutatu-recordatorios', '5 * * * *', $$
+--   select net.http_post(
+--     url := 'https://TU-PROYECTO.supabase.co/functions/v1/reminders',
+--     headers := '{"Content-Type":"application/json","x-cron-secret":"TU-SECRETO"}'::jsonb
+--   );
+-- $$);
+select 1;

@@ -1,0 +1,9 @@
+# Configuración mínima para `supabase` CLI.
+[functions.whatsapp-webhook]
+verify_jwt = false   # Meta llama sin token de Supabase; se valida con la firma
+
+[functions.reminders]
+verify_jwt = false   # lo llama el cron con x-cron-secret
+
+[functions.extract]
+verify_jwt = true

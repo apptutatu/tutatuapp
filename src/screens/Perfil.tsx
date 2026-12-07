@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
+import { useApp } from '../state'
+import { Top } from '../components/Top'
+import { supabase, PUBLIC_URL } from '../lib/supabase'
+import { clp } from '../lib/format'
+import type { Plan } from '../lib/types'
+
+const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
+  { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
+  { k: 'ink', name: 'Ink', price: '$9.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
+  { k: 'pro', name: 'Pro', price: '$19.990/mes', items: ['Todo Ink', 'Campañas', 'Varios tatuadores', 'Reportes'] },
+]
+
+export default function Perfil() {
+  const { db, run, mode } = useApp()
+  const [qr, setQr] = useState('')
+  const [f, setF] = useState(() => db ? { ...db.artist } : null)
+  const link = db ? `${PUBLIC_URL}/t/${db.artist.slug}` : ''
+  useEffect(() => { if (link) QRCode.toDataURL(link, { margin: 1, width: 480, color: { dark: '#141217', light: '#F4F1EA' } }).then(setQr) }, [link])
+  useEffect(() => { if (db && !f) setF({ ...db.artist }) }, [db, f])
+  if (!db || !f) return null
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF({ ...f, [k]: ['depositDefault', 'stampsForReward'].includes(k) ? Number(e.target.value.replace(/\D/g, '')) || 0 : e.target.value })
+  const share = async () => {
+    if (navigator.share) await navigator.share({ title: `${db.artist.studio} en TUTATU`, url: link }).catch(() => {})
+    else { await navigator.clipboard?.writeText(link); run(async (s) => s.load(), 'Link copiado') }
+  }
+  return (
+    <main className="app">
+      <Top />
+      <h1>Tu perfil</h1>
+
+      <div className="sec">Tu QR y tu link</div>
+      <div className="card bone">
+        <p className="small mute">Ponlo en tu bio de Instagram y en el estudio. Quien lo escanea te guarda y empieza a recibir tus recordatorios, sin descargar nada.</p>
+        <div className="qr">{qr && <img src={qr} alt={`Código QR de ${link}`} />}</div>
+        <b style={{ wordBreak: 'break-all' }}>{link}</b>
+        <div className="btns">
+          <button className="btn ink sm" onClick={share}>Compartir link</button>
+          <a className="btn ink sm" href={qr} download={`tutatu-qr-${db.artist.slug}.png`}>Descargar QR</a>
+          <a className="btn ink sm" href={`/t/${db.artist.slug}`} target="_blank" rel="noreferrer">Ver como cliente</a>
+        </div>
+      </div>
+
+      <div className="sec">Datos</div>
+      <div className="stack">
+        <div className="kpis">
+          <label>Tu nombre<input value={f.name} onChange={set('name')} /></label>
+          <label>Estudio<input value={f.studio} onChange={set('studio')} /></label>
+          <label>Ciudad<input value={f.city} onChange={set('city')} /></label>
+          <label>Instagram<input value={f.instagram ?? ''} onChange={set('instagram')} /></label>
+          <label>WhatsApp (569…)<input inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></label>
+          <label>Link (tutatu.cl/t/…)<input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} /></label>
+          <label>Abono por defecto<input inputMode="numeric" value={f.depositDefault} onChange={set('depositDefault')} /></label>
+          <label>Sellos para premio<input inputMode="numeric" value={f.stampsForReward} onChange={set('stampsForReward')} /></label>
+        </div>
+        <label>Premio<input value={f.rewardText} onChange={set('rewardText')} /></label>
+        <label>Bio<textarea value={f.bio ?? ''} onChange={set('bio')} style={{ minHeight: 80 }} /></label>
+        <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, ...rest } = f; void _plan; void _id; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
+        <span className="tiny mute">Abono por defecto: {clp(f.depositDefault)}</span>
+      </div>
+
+      <div className="sec" id="planes">Plan</div>
+      <div className="stack">
+        {PLANS.map((p) => (
+          <div key={p.k} className={`card ${db.artist.plan === p.k ? 'li' : ''}`}>
+            <div className="row between"><h3>{p.name}</h3><b>{p.price}</b></div>
+            <span className="small mute">{p.items.join(' · ')}</span>
+            {db.artist.plan === p.k ? <span className="pill" style={{ justifySelf: 'start' }}>Tu plan</span>
+              : mode === 'demo'
+                ? <button className="btn ghost sm" style={{ justifySelf: 'start' }} onClick={() => run((s) => s.updateArtist({ plan: p.k }), `Plan ${p.name} (demo)`)}>Probar en demo</button>
+                : <span className="tiny mute">Pagos con Flow: próximamente</span>}
+          </div>
+        ))}
+      </div>
+
+      <div className="sec">Cuenta</div>
+      <div className="btns">
+        {mode === 'demo' && <button className="btn ghost sm" onClick={() => run(async (s) => { const d = await s.reset!(); setF({ ...d.artist }); return d }, 'Datos de ejemplo restaurados')}>Reiniciar demo</button>}
+        {supabase && <button className="btn ghost sm" onClick={async () => { await supabase!.auth.signOut(); location.href = '/' }}>Cerrar sesión</button>}
+      </div>
+    </main>
+  )
+}

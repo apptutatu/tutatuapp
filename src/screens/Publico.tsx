@@ -1,0 +1,91 @@
+// Página pública del tatuador (link en la bio / QR). La ve el CLIENTE, sin descargar nada.
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { demoStore, demoJoin } from '../data/demoStore'
+import { Mark, Wordmark } from '../brand/Logo'
+import { I } from '../components/Icons'
+import { waLink } from '../lib/format'
+
+interface PubArtist { slug: string; name: string; studio: string; city: string; whatsapp: string; instagram?: string; bio?: string; stamps_for_reward: number; reward_text: string; plan: string }
+
+export default function Publico() {
+  const { slug = '' } = useParams()
+  const [a, setA] = useState<PubArtist | null | 'loading'>('loading')
+  const [step, setStep] = useState<'home' | 'save' | 'saved'>('home')
+  const [f, setF] = useState({ name: '', phone: '', rem: true, promo: false })
+  const [err, setErr] = useState('')
+  const [wallet, setWallet] = useState(false)
+
+  useEffect(() => {
+    (async () => {
+      if (supabase) {
+        const { data } = await supabase.rpc('public_artist', { p_slug: slug })
+        setA((data as PubArtist[] | null)?.[0] ?? null)
+      } else {
+        const db = await demoStore.load()
+        const x = db.artist
+        setA(x.slug === slug ? { slug: x.slug, name: x.name, studio: x.studio, city: x.city, whatsapp: x.whatsapp, instagram: x.instagram, bio: x.bio, stamps_for_reward: x.stampsForReward, reward_text: x.rewardText, plan: x.plan } : null)
+      }
+    })()
+  }, [slug])
+
+  if (a === 'loading') return <main className="app" />
+  if (!a) return <main className="app"><div className="card line empty">No encontramos este perfil. Revisa el link.</div></main>
+
+  const save = async () => {
+    setErr('')
+    const phone = f.phone.replace(/\D/g, '')
+    if (f.name.trim().length < 2 || phone.length < 8) { setErr('Completa tu nombre y WhatsApp.'); return }
+    if (supabase) {
+      const { error } = await supabase.rpc('public_join', { p_slug: slug, p_name: f.name, p_phone: phone, p_reminders: f.rem, p_promos: f.promo })
+      if (error) { setErr('No pudimos guardarte. Intenta de nuevo.'); return }
+    } else {
+      demoJoin(f.name.trim(), phone, f.rem, f.promo)
+    }
+    setStep('saved')
+  }
+
+  const quote = waLink(a.whatsapp, `Hola ${a.name}! Te escribo desde tu link de TUTATU. Quiero cotizar un tatuaje: `)
+
+  return (
+    <main className="app" style={{ paddingBottom: 40 }}>
+      <header className="top"><div className="brand"><Mark size={26} /><Wordmark className="wm" height={14} /></div></header>
+      <div className="card or" style={{ gap: 6 }}>
+        <span className="small mute">{a.city}</span>
+        <h1>{a.studio || a.name}</h1>
+        <span>por {a.name}{a.instagram ? ` · @${a.instagram}` : ''}</span>
+        {a.bio && <p className="small" style={{ marginTop: 6 }}>{a.bio}</p>}
+      </div>
+
+      {step === 'home' && <div className="stack" style={{ marginTop: 14 }}>
+        <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar por WhatsApp</a>
+        <button className="btn li full" onClick={() => setStep('save')}>Guardar a {a.name} · recibir recordatorios</button>
+        <div className="card">
+          <b>Tarjeta de sellos</b>
+          <div className="stamps" style={{ color: 'var(--li)' }}>{Array.from({ length: a.stamps_for_reward }, (_, i) => <i key={i} />)}</div>
+          <span className="small mute">Al completar {a.stamps_for_reward} sellos: {a.reward_text}.</span>
+        </div>
+        <p className="tiny mute" style={{ textAlign: 'center' }}>No necesitas descargar ninguna app.</p>
+      </div>}
+
+      {step === 'save' && <div className="stack" style={{ marginTop: 14 }}>
+        <h2>Guárdalo en tu celular</h2>
+        <label>Tu nombre<input autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label>Tu WhatsApp<input inputMode="tel" autoComplete="tel" placeholder="+56 9 …" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.rem} onChange={(e) => setF({ ...f, rem: e.target.checked })} />Quiero recordatorios de mis citas y cuidados</label>
+        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.promo} onChange={(e) => setF({ ...f, promo: e.target.checked })} />Quiero enterarme de promos y agenda nueva (máx. 1 al mes)</label>
+        <button className="btn or full" onClick={save}>Guardar</button>
+        {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
+        <p className="tiny mute">Tus datos sólo los ve {a.name}. Puedes darte de baja cuando quieras respondiendo "BAJA".</p>
+      </div>}
+
+      {step === 'saved' && <div className="stack" style={{ marginTop: 14 }}>
+        <div className="card li"><h2>¡Listo! 🖤</h2><span className="small mute">Te llegarán los recordatorios de {a.name} por WhatsApp. Puedes cerrar esta página.</span></div>
+        <button className="btn full" onClick={() => setWallet(true)}>Agregar tarjeta a mi Wallet</button>
+        {wallet && <p className="small mute">La tarjeta para Apple Wallet y Google Wallet llega pronto. Mientras tanto, tus recordatorios te llegan por WhatsApp.</p>}
+        <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar ahora</a>
+      </div>}
+    </main>
+  )
+}
