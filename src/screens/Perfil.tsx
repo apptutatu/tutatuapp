@@ -8,8 +8,8 @@ import type { Plan } from '../lib/types'
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
-  { k: 'ink', name: 'Ink', price: '$9.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
-  { k: 'pro', name: 'Pro', price: '$19.990/mes', items: ['Todo Ink', 'Campañas', 'Varios tatuadores', 'Reportes'] },
+  { k: 'ink', name: 'Ink', price: '$6.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
+  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: ['Todo Ink', 'Campañas', 'Varios tatuadores', 'Reportes'] },
 ]
 
 export default function Perfil() {
