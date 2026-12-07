@@ -125,7 +125,7 @@ export function extract(messages: Pick<Message, 'from' | 'text'>[], today = new 
   if (style) { ex.style = style; hits++ }
 
   // Diseño: "quiero una golondrina", "un tatuaje de una luna"
-  const des = t.match(/\b(?:quiero|quisiera|me gustaria|tatuarme|tatuaje de|tatto de|tattoo de|diseno de)\s+(?:hacerme\s+)?(?:(?:un|una|el|la|unos|unas)\s+)?([a-zñ ]{3,40}?)(?=[,.!?\n]| en | de \d| como | para | chiquit| pequen| grande|$)/)
+  const des = t.match(/\b(?:quiero|quisiera|me gustaria|tatuarme|tatuaje de|tatto de|tattoo de|diseno de)\s+(?:cotizar\s+|hacerme\s+|tatuarme\s+)?(?:(?:un|una|el|la|unos|unas)\s+)?([a-zñ ]{3,40}?)(?=[,.!?\n]| en | de \d| como | para | chiquit| pequen| grande|$)/)
   if (des) {
     const d = des[1].trim().replace(/^(tatuaje|tatto|tattoo|tatu)\s+(de\s+)?(un|una)?\s*/, '')
     if (d && !/^(cotizar|saber|agendar|hora|precio)/.test(d)) { ex.design = d; hits++ }

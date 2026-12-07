@@ -52,6 +52,9 @@ describe('extract', () => {
     expect(ex.claimsPaid).toBe(25000)
     expect(ex.intent).toBe('pagar')
   })
+  it('lee el diseño en "quiero cotizar una…"', () => {
+    expect(extract([{ from: 'client', text: 'Hola! quiero cotizar una golondrina en el antebrazo' }], today).design).toBe('golondrina')
+  })
   it('detecta cancelaciones', () => {
     expect(extract([{ from: 'client', text: 'oye al final no voy a poder ir, cancelemos' }], today).intent).toBe('cancelar')
   })
