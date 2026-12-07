@@ -58,6 +58,8 @@ y corre el bloque de `supabase/migrations/0002_cron.sql` (quitando los `--` y po
 
 ## 4. WhatsApp Business (Meta)
 
+> Para conectar a muchos tatuadores con su propio número (Coexistence), lee **[WHATSAPP.md](WHATSAPP.md)**: necesitas empresa constituida y ser Tech Provider. Lo de abajo sirve para probar con un número.
+
 1. https://developers.facebook.com → *Crear app* → tipo *Business* → agrega **WhatsApp**.
 2. Conecta el número del estudio. Con **Coexistence** el tatuador sigue usando su app de
    WhatsApp Business normal y TUTATU recibe copia de los mensajes.
@@ -70,8 +72,7 @@ y corre el bloque de `supabase/migrations/0002_cron.sql` (quitando los `--` y po
 5. Crea una plantilla de mensaje categoría **Utility**, idioma español, por ejemplo:
    `Hola! Te escribe {{1}}: {{2}}` y ponle el nombre que usaste en `WHATSAPP_TEMPLATE`.
 
-Costos aproximados en Chile: utility ~US$0,02 por mensaje; marketing ~$78 CLP.
-Las conversaciones que inicia el cliente no se cobran.
+Costos en Chile desde octubre de 2026: utilidad US$0,023 por mensaje; marketing US$0,102; respuestas de servicio 1.000 gratis al mes. Lo que el tatuador responde desde su app WhatsApp Business es gratis.
 
 ## 5. Dominio
 
