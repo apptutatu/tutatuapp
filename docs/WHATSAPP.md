@@ -30,7 +30,7 @@ Lo que responde desde su app **sigue siendo gratis**.
 2. **Portafolio comercial** en https://business.facebook.com con el nombre legal, dirección, teléfono y sitio web (tutatu.cl) iguales a los documentos.
 3. **Verificación del negocio** en el Centro de seguridad del portafolio.
 4. **App de Meta** en https://developers.facebook.com con el caso de uso *WhatsApp*. No uses la palabra "WhatsApp" en el nombre de la app.
-5. **Política de privacidad** publicada (la app ya trae términos en `/`; falta la página legal que hará el abogado).
+5. **Política de privacidad** publicada en tutatu.cl (la redacta el abogado; todavía no existe).
 6. **App Review** para los permisos `whatsapp_business_messaging` y `whatsapp_business_management`. Meta pide dos videos:
    - uno donde se envía un mensaje desde TUTATU y llega a WhatsApp;
    - otro creando una plantilla.
