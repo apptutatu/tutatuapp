@@ -33,7 +33,7 @@ export default function Hoy() {
     <main className="app">
       <Top right={<Link to="/asistente" className="btn ghost sm" aria-label="Asistente">✦</Link>} />
       <h1>Hola, {db.artist.name} 👋</h1>
-      <p className="mute" style={{ marginTop: 6 }}>Tú tatúas. TUTATU anota, cobra y recuerda.</p>
+      <p className="mute" style={{ marginTop: 6 }}>Tú tatúas. TUTATU les recuerda que sigues aquí.</p>
 
       {sm.notices.length > 0 && <>
         <div className="sec">Necesita tu toque</div>

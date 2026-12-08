@@ -27,10 +27,10 @@ export default function Clientes() {
   return (
     <main className="app">
       <Top />
-      <h1>Clientes</h1>
+      <h1>Tu grupo de clientes</h1>
       <div className="kpis" style={{ marginTop: 14 }}>
         <div className="card"><span className="small mute">Clientes</span><span className="big">{db.clients.length}</span></div>
-        <div className="card li"><span className="small mute">Reciben recordatorios</span><span className="big">{db.clients.filter((c) => c.consentReminders).length}</span></div>
+        <div className="card li"><span className="small mute">Reciben tus avisos</span><span className="big">{db.clients.filter((c) => c.consentReminders).length}</span></div>
       </div>
       <input style={{ marginTop: 14 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar cliente" />
       <div className="seg" style={{ margin: '12px 0' }}>{SEGS.map((s) => <button key={s.k} className={seg === s.k ? 'on' : ''} onClick={() => setSeg(s.k)}>{s.t}</button>)}</div>
@@ -110,7 +110,7 @@ export function ClienteDetail() {
           <StatusPill s={b.status} />
         </button>))}</div>}
 
-      <div className="sec">Mensajes automáticos</div>
+      <div className="sec">Avisos que recibió</div>
       <div className="card">{rs.length === 0 ? <span className="mute small">Ninguno todavía.</span> : rs.map((r) => (
         <div key={r.id} className="small"><span className={`pill ${r.status === 'enviado' ? 'ok' : r.status === 'cancelado' ? 'bad' : ''}`}>{r.status}</span> {whenText(r.sendAt)} · {r.text}</div>))}</div>
 

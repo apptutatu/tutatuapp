@@ -6,7 +6,7 @@ export function Ad({ slot }: { slot: string }) {
   return (
     <div className="ad" data-ad-slot={slot}>
       <span>Publicidad · espacio para anuncio</span>
-      <a href="/perfil#planes" className="pill">Quitar anuncios</a>
+      <a href={`${import.meta.env.BASE_URL}perfil#planes`} className="pill">Quitar anuncios</a>
     </div>
   )
 }

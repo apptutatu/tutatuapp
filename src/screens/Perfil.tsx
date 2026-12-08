@@ -34,13 +34,13 @@ export default function Perfil() {
 
       <div className="sec">Tu QR y tu link</div>
       <div className="card bone">
-        <p className="small mute">Ponlo en tu bio de Instagram y en el estudio. Quien lo escanea te guarda y empieza a recibir tus recordatorios, sin descargar nada.</p>
+        <p className="small mute">Ponlo en tu bio de Instagram y en el estudio. Quien lo escanea o entra al link se une a tu grupo y recibe tus avisos, sin descargar nada.</p>
         <div className="qr">{qr && <img src={qr} alt={`Código QR de ${link}`} />}</div>
         <b style={{ wordBreak: 'break-all' }}>{link}</b>
         <div className="btns">
           <button className="btn ink sm" onClick={share}>Compartir link</button>
           <a className="btn ink sm" href={qr} download={`tutatu-qr-${db.artist.slug}.png`}>Descargar QR</a>
-          <a className="btn ink sm" href={`/t/${db.artist.slug}`} target="_blank" rel="noreferrer">Ver como cliente</a>
+          <a className="btn ink sm" href={`${import.meta.env.BASE_URL}t/${db.artist.slug}`} target="_blank" rel="noreferrer">Ver como cliente</a>
         </div>
       </div>
 

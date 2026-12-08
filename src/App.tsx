@@ -61,5 +61,5 @@ function Routed() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routed /></BrowserRouter>
+  return <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}><Routed /></BrowserRouter>
 }

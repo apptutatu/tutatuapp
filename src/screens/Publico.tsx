@@ -60,7 +60,7 @@ export default function Publico() {
 
       {step === 'home' && <div className="stack" style={{ marginTop: 14 }}>
         <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar por WhatsApp</a>
-        <button className="btn li full" onClick={() => setStep('save')}>Guardar a {a.name} · recibir recordatorios</button>
+        <button className="btn li full" onClick={() => setStep('save')}>Unirme al grupo de {a.name}</button>
         <div className="card">
           <b>Tarjeta de sellos</b>
           <div className="stamps" style={{ color: 'var(--li)' }}>{Array.from({ length: a.stamps_for_reward }, (_, i) => <i key={i} />)}</div>
@@ -70,20 +70,21 @@ export default function Publico() {
       </div>}
 
       {step === 'save' && <div className="stack" style={{ marginTop: 14 }}>
-        <h2>Guárdalo en tu celular</h2>
+        <h2>Únete al grupo de {a.name}</h2>
+        <p className="small mute">Te llegan sus avisos al celular: cuidados de tu tatuaje, cupos libres y descuentos. Sin descargar nada.</p>
         <label>Tu nombre<input autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <label>Tu WhatsApp<input inputMode="tel" autoComplete="tel" placeholder="+56 9 …" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.rem} onChange={(e) => setF({ ...f, rem: e.target.checked })} />Quiero recordatorios de mis citas y cuidados</label>
-        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.promo} onChange={(e) => setF({ ...f, promo: e.target.checked })} />Quiero enterarme de promos y agenda nueva (máx. 1 al mes)</label>
-        <button className="btn or full" onClick={save}>Guardar</button>
+        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.rem} onChange={(e) => setF({ ...f, rem: e.target.checked })} />Quiero avisos de mis citas y cuidados de mi tatuaje</label>
+        <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.promo} onChange={(e) => setF({ ...f, promo: e.target.checked })} />Quiero enterarme de cupos libres y descuentos</label>
+        <button className="btn or full" onClick={save}>Unirme</button>
         {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
         <p className="tiny mute">Tus datos sólo los ve {a.name}. Puedes darte de baja cuando quieras respondiendo "BAJA".</p>
       </div>}
 
       {step === 'saved' && <div className="stack" style={{ marginTop: 14 }}>
-        <div className="card li"><h2>¡Listo! 🖤</h2><span className="small mute">Te llegarán los recordatorios de {a.name} por WhatsApp. Puedes cerrar esta página.</span></div>
+        <div className="card li"><h2>¡Ya estás en el grupo de {a.name}! 🖤</h2><span className="small mute">Sus avisos te llegarán al celular, solo los que aceptaste. Puedes cerrar esta página.</span></div>
         <button className="btn full" onClick={() => setWallet(true)}>Agregar tarjeta a mi Wallet</button>
-        {wallet && <p className="small mute">La tarjeta para Apple Wallet y Google Wallet llega pronto. Mientras tanto, tus recordatorios te llegan por WhatsApp.</p>}
+        {wallet && <p className="small mute">La tarjeta para Apple Wallet y Google Wallet llega pronto. Mientras tanto, los avisos te llegan por WhatsApp.</p>}
         <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar ahora</a>
       </div>}
     </main>

@@ -36,6 +36,19 @@ Abre http://localhost:5173. Sin claves de Supabase la app funciona en **modo dem
 (datos de ejemplo guardados en el navegador, con la etiqueta "DEMO").
 La página pública de ejemplo está en http://localhost:5173/t/lumbre-ink
 
+
+## Ver la app desde GitHub (demo)
+
+Cada vez que se sube un cambio a `main`, GitHub publica la app sola en:
+
+**https://apptutatu.github.io/tutatuapp/**
+
+- Abre en modo demo, con datos de ejemplo (Alex / Lumbre Ink). Nada se envía a clientes reales.
+- La página que ve el cliente al escanear el QR: https://apptutatu.github.io/tutatuapp/t/lumbre-ink
+- En el celular puedes "Agregar a pantalla de inicio" y queda como app.
+- Para volver a los datos de ejemplo, borra los datos del sitio en el navegador.
+- El estado de cada publicación se ve en la pestaña **Actions** del repo.
+
 ## Qué hay
 
 | Parte | Dónde | Estado |

@@ -10,14 +10,14 @@ export function Login() {
   const [err, setErr] = useState('')
   const go = async () => {
     setErr('')
-    const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })
+    const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + import.meta.env.BASE_URL } })
     if (error) setErr(error.message); else setSent(true)
   }
   return (
     <main className="app" style={{ display: 'grid', alignContent: 'center', gap: 18, minHeight: '100%' }}>
       <div style={{ color: 'var(--or)' }}><Mark size={64} /></div>
       <Wordmark height={30} />
-      <p className="mute">Tú tatúas. TUTATU anota, cobra y recuerda.</p>
+      <p className="mute">Tú tatúas. TUTATU les recuerda que sigues aquí.</p>
       {sent ? <div className="card li"><b>Revisa tu correo</b><span className="small mute">Te mandamos un link para entrar a {email}.</span></div> : <>
         <label>Tu correo<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <button className="btn or full" disabled={!/.+@.+\..+/.test(email)} onClick={go}>Entrar</button>
