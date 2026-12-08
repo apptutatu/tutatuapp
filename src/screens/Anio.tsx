@@ -41,7 +41,7 @@ export default function Anio() {
           ))}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>{MES.map((m) => <span key={m} className="tiny mute" style={{ flex: 1, textAlign: 'center' }}>{m}</span>)}</div>
-        <span className="small mute">En naranjo, el mes actual. Mejor mes: {MES[st.months.findIndex((m) => m.income === max)]} ({clp(max)}).</span>
+        <span className="small mute">Destacado, el mes actual. Mejor mes: {MES[st.months.findIndex((m) => m.income === max)]} ({clp(max)}).</span>
       </div>
 
       <div className="sec">Lo que viene en tu agenda</div>
