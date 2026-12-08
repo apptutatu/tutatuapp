@@ -6,14 +6,18 @@ import * as E from '../lib/engine'
 import { extract } from '../lib/extract'
 import { uid } from '../lib/format'
 
-const KEY = 'tutatu-app-v1'
+import { BRAND, isMimo } from '../brand/brand'
+import type { Oficio } from '../lib/oficios'
+
+const KEY = BRAND.storageKey
+const ELEGIDO = KEY + '-oficio'
 
 function read(): DB {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) return JSON.parse(raw)
   } catch { /* almacenamiento no disponible */ }
-  return seed()
+  return seed(isMimo ? 'barberia' : 'tatuaje')
 }
 function write(db: DB) {
   try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* sin almacenamiento: queda en memoria */ }
@@ -69,7 +73,11 @@ export const demoStore: Store = {
   async dismissNotice(id) { return commit((db) => { const n = db.notices.find((x) => x.id === id); if (n) n.done = true }) },
   async scheduleCampaign(ids, text, sendAt, wa) { return commit((db) => E.scheduleCampaign(db, ids, text, sendAt, wa)) },
   async updateClient(id, patch) { return commit((db) => { Object.assign(db.clients.find((c) => c.id === id)!, patch) }) },
-  async reset() { mem = seed(); write(mem); return mem },
+  async reset(oficio) {
+    mem = seed(oficio ?? mem?.artist.oficio ?? (isMimo ? 'barberia' : 'tatuaje')); write(mem)
+    try { localStorage.setItem(ELEGIDO, '1') } catch { /* sin almacenamiento */ }
+    return mem
+  },
 }
 
 /** Modo demo: lo que pasa cuando un cliente te guarda desde el QR. */
@@ -83,3 +91,10 @@ export function demoJoin(name: string, phone: string, rem: boolean, promo: boole
     db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `${name} te guardó desde tu QR`, body: 'Ya le van a llegar tus recordatorios sin que hagas nada.' })
   })
 }
+
+/** MIMO demo: la primera vez se elige el oficio para ver la app con sus palabras y avisos. */
+export function demoPideOficio() {
+  if (!isMimo) return false
+  try { return !localStorage.getItem(ELEGIDO) } catch { return false }
+}
+export type { Oficio }

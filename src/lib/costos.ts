@@ -10,8 +10,10 @@ export const WA_UTIL = 22 // cuidados, recordatorio de cita
 export const WA_PROMO = 97 // "¿se viene el próximo?", cupo libre, descuentos
 
 /** Meta suele contar como promoción lo que invita a volver a comprar. */
-export const esPromo = (a: Pick<Aviso, 'momento' | 'unidad'>) => a.momento === 'despues_tatuaje' && a.unidad === 'meses'
-export const costoAviso = (a: Pick<Aviso, 'momento' | 'unidad'>) => (esPromo(a) ? WA_PROMO : WA_UTIL)
+/** "¿Se viene el próximo?", "toca el retoque": lo que sale una semana o más después invita a volver. */
+export const esPromo = (a: Pick<Aviso, 'momento' | 'unidad' | 'cantidad'>) =>
+  a.momento === 'despues_tatuaje' && (a.unidad === 'meses' || (a.unidad === 'dias' && a.cantidad >= 7))
+export const costoAviso = (a: Pick<Aviso, 'momento' | 'unidad' | 'cantidad'>) => (esPromo(a) ? WA_PROMO : WA_UTIL)
 
 /** Tatuajes al mes: promedio de los meses con sesiones; si hay poca historia, 8 (el tatuador lo puede cambiar). */
 export function tatuajesAlMes(db: DB) {

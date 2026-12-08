@@ -1,4 +1,6 @@
-// Tipos del dominio TUTATU. Todos los montos son en pesos chilenos (enteros).
+import { OFICIOS, type Oficio } from './oficios'
+
+// Tipos del dominio TUTATU (y MIMO, la misma app para otros oficios). Todos los montos son en pesos chilenos (enteros).
 
 export type Plan = 'free' | 'ink' | 'pro'
 
@@ -16,6 +18,7 @@ export interface Artist {
   stampsForReward: number // sellos para el premio (ej: 5)
   rewardText: string // ej: "20% en tu próximo tatuaje"
   auto: AutoMessages // cuándo se mandan mensajes automáticos (los elige el tatuador)
+  oficio?: Oficio // sin oficio = tatuaje
 }
 
 /**
@@ -40,20 +43,8 @@ export interface AutoMessages {
   cupo: boolean // si se cancela una cita futura, avisar el cupo libre a quienes aceptaron avisos
   cupoWa?: boolean // el aviso de cupo también por WhatsApp
 }
-export const AUTO_DEFAULT: AutoMessages = {
-  avisos: [
-    { id: 'a1', nombre: 'Primera hora', momento: 'despues_tatuaje', cantidad: 1, unidad: 'horas', on: true,
-      texto: '¡Listo tu tatuaje! 🖤 Aún no te apliques crema: espera 3 horas y lávalo con jabón neutro.' },
-    { id: 'a2', nombre: 'Cuidados', momento: 'despues_tatuaje', cantidad: 1, unidad: 'dias', on: true,
-      texto: '¿Cómo amaneció tu tatuaje? Crema delgadita 2 o 3 veces al día y nada de sol ni piscina por 2 semanas.' },
-    { id: 'a3', nombre: 'Próximo tatuaje', momento: 'despues_tatuaje', cantidad: 1, unidad: 'meses', on: true,
-      texto: 'Ya pasó un mes desde tu tatuaje. ¿Se viene el próximo? Tienes prioridad en mi agenda 👀' },
-    { id: 'a4', nombre: 'Día antes de la cita', momento: 'antes_cita', cantidad: 1, unidad: 'dias', on: true,
-      texto: 'Mañana es tu sesión. Llega descansado, comido e hidratado ✨' },
-  ],
-  cupo: true,
-  cupoWa: false,
-}
+/** Avisos sugeridos para tatuadores. Cada oficio tiene los suyos en oficios.ts. */
+export const AUTO_DEFAULT: AutoMessages = OFICIOS.tatuaje.auto
 
 export type Segment = 'nuevo' | 'activo' | 'frecuente' | 'dormido' | 'vip'
 

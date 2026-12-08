@@ -45,6 +45,7 @@ Cada vez que se sube un cambio a `main`, GitHub publica la app sola en:
 
 - Abre en modo demo, con datos de ejemplo (Alex / Lumbre Ink). Nada se envía a clientes reales.
 - La página que ve el cliente al escanear el QR: https://apptutatu.github.io/tutatuapp/t/lumbre-ink
+- **MIMO** (la misma app para barberos, lashistas, manicuristas y peluqueras): https://apptutatu.github.io/tutatuapp/mimo/ — al entrar se elige el oficio.
 - En el celular puedes "Agregar a pantalla de inicio" y queda como app.
 - Para volver a los datos de ejemplo, borra los datos del sitio en el navegador.
 - El estado de cada publicación se ve en la pestaña **Actions** del repo.
@@ -84,3 +85,10 @@ Sigue **[docs/PASOS.md](docs/PASOS.md)**: paso a paso, sin saber programar.
 ## Tarjeta en Google Wallet
 
 Cómo se activa la tarjeta real y qué cuentas crear: ver `docs/WALLET.md`.
+
+## Dos marcas, un motor: TUTATU y MIMO
+
+- `VITE_BRAND=mimo` compila MIMO; sin esa variable se compila TUTATU.
+- Lo que cambia entre oficios (palabras, avisos sugeridos, datos de ejemplo) está en `src/lib/oficios.ts`.
+- La marca (nombre, lema, logo, colores) está en `src/brand/`; el ícono y el manifest de MIMO, en `brand-mimo/`.
+- En la base de datos, `artists.oficio` guarda el oficio (`tatuaje`, `barberia`, `pestanas`, `unas`, `peluqueria`).

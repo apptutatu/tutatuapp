@@ -19,6 +19,8 @@ create table public.artists (
   deposit_default int not null default 25000,
   stamps_for_reward int not null default 5,
   reward_text text not null default '20% en tu próximo tatuaje',
+  -- Oficio: tatuaje (TUTATU) o barbería, pestañas, uñas, peluquería (MIMO). Cambia palabras y avisos sugeridos.
+  oficio text not null default 'tatuaje' check (oficio in ('tatuaje','barberia','pestanas','unas','peluqueria')),
   -- Momentos en que se le escribe al cliente. Los elige el tatuador. La IA nunca conversa por él.
   auto jsonb not null default '{"cupo":true,"cupoWa":false,"avisos":[
     {"id":"a1","nombre":"Primera hora","momento":"despues_tatuaje","cantidad":1,"unidad":"horas","on":true,"texto":"¡Listo tu tatuaje! 🖤 Aún no te apliques crema: espera 3 horas y lávalo con jabón neutro."},
@@ -317,9 +319,9 @@ revoke execute on function public._schedule_avisos(uuid, uuid, uuid, text, times
 -- ───────────── Público (sin login) ─────────────
 -- Perfil público para el link / QR. Sólo datos que el tatuador eligió mostrar.
 create or replace function public.public_artist(p_slug text)
-returns table(slug text, name text, studio text, city text, whatsapp text, instagram text, bio text, stamps_for_reward int, reward_text text, plan text)
+returns table(slug text, name text, studio text, city text, whatsapp text, instagram text, bio text, stamps_for_reward int, reward_text text, plan text, oficio text)
 language sql stable security definer set search_path = public as $$
-  select slug, name, studio, city, whatsapp, instagram, bio, stamps_for_reward, reward_text, plan
+  select slug, name, studio, city, whatsapp, instagram, bio, stamps_for_reward, reward_text, plan, oficio
   from artists where slug = lower(p_slug)
 $$;
 

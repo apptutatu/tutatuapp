@@ -9,6 +9,7 @@ import { campaignEligible, CAMPAIGN_MIN_DAYS, segmentOf } from '../lib/engine'
 import { WA_PROMO } from '../lib/costos'
 import { clp, initials, prettyDate, waLink, whenText, todayISO } from '../lib/format'
 import type { Booking, Segment } from '../lib/types'
+import { palabras } from '../lib/oficios'
 
 const SEGS: { k: Segment | 'todos'; t: string }[] = [
   { k: 'todos', t: 'Todos' }, { k: 'nuevo', t: 'Nuevos' }, { k: 'activo', t: 'Activos' },
@@ -55,7 +56,7 @@ export default function Clientes() {
 
 function CampaignSheet({ seg, onClose }: { seg: Segment | 'todos'; onClose: () => void }) {
   const { db, run } = useApp()
-  const [text, setText] = useState(seg === 'dormido' ? '¡Hace rato no te vemos! Este mes tienes 15% en tu próximo tatuaje 🖤' : 'Abrí agenda para el próximo mes. ¿Te guardo un espacio? ✨')
+  const [text, setText] = useState(seg === 'dormido' ? `¡Hace rato no te vemos! Este mes tienes 15% en tu próximo ${palabras(db?.artist.oficio).servicio} 🖤` : 'Abrí agenda para el próximo mes. ¿Te guardo un espacio? ✨')
   const [fecha, setFecha] = useState(todayISO())
   const [hora, setHora] = useState('12:00')
   const [wa, setWa] = useState(false)
@@ -106,7 +107,7 @@ export function ClienteDetail() {
         <span className="tiny mute">Los permisos los da tu cliente al guardarte desde tu QR o link. No se pueden activar por él.</span>
       </div>
 
-      <div className="sec">Tatuajes</div>
+      <div className="sec">{palabras(db?.artist.oficio).Servicios}</div>
       {bs.length === 0 ? <div className="card line empty">Sin reservas.</div> : <div className="list">{bs.map((b) => (
         <button key={b.id} className="item" onClick={() => setEdit(b)}>
           <span className="grow"><span className="t">{b.title}</span><span className="s">{prettyDate(b.date)} · {b.price ? clp(b.price) : 'sin precio'}</span></span>

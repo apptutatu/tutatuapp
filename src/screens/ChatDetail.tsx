@@ -6,6 +6,7 @@ import { BookingSheet, StatusPill } from '../components/BookingSheets'
 import { PasteSheet } from './Chats'
 import { balanceOf } from '../lib/engine'
 import { clp, prettyDate, waLink } from '../lib/format'
+import { BRAND } from '../brand/brand'
 
 export default function ChatDetail() {
   const { clientId } = useParams()
@@ -22,7 +23,7 @@ export default function ChatDetail() {
   const b = [...db.bookings].reverse().find((x) => x.clientId === c.id && x.status !== 'cancelado')
   const send = async () => {
     if (!draft.trim()) return
-    await run((s) => s.addMessages(c.id, [{ from: as, text: draft.trim() }]), as === 'client' ? 'Mensaje leído por TUTATU' : undefined)
+    await run((s) => s.addMessages(c.id, [{ from: as, text: draft.trim() }]), as === 'client' ? `Mensaje leído por ${BRAND.name}` : undefined)
     setDraft('')
   }
   return (

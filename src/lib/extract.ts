@@ -21,6 +21,14 @@ const STYLES = [
   'japones', 'tribal', 'ornamental', 'anime', 'microrealismo', 'sombras', 'color',
 ]
 
+// Servicios de otros oficios (MIMO): barbería, pestañas, uñas y peluquería.
+const SERVICIOS = [
+  'fade con barba', 'corte y barba', 'perfilado de barba', 'fade', 'corte', 'barba',
+  'lifting de pestanas', 'extensiones de pestanas', 'extensiones', 'pestanas', 'lifting', 'cejas',
+  'acrilicas', 'esmaltado permanente', 'permanente', 'polygel', 'manicure', 'pedicure', 'unas',
+  'balayage', 'mechas', 'retoque de raiz', 'tintura', 'brushing', 'alisado', 'keratina', 'color',
+]
+
 /** Normaliza: minúsculas y sin tildes. */
 export function norm(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -129,6 +137,12 @@ export function extract(messages: Pick<Message, 'from' | 'text'>[], today = new 
   if (des) {
     const d = des[1].trim().replace(/^(tatuaje|tatto|tattoo|tatu)\s+(de\s+)?(un|una)?\s*/, '')
     if (d && !/^(cotizar|saber|agendar|hora|precio)/.test(d)) { ex.design = d; hits++ }
+  }
+
+  // Otros oficios: "cuánto sale el fade", "quiero agendar uñas"
+  if (!ex.design && !ex.zone && !ex.style) {
+    const sv = SERVICIOS.find((s) => new RegExp(`\\b${s}\\b`).test(t))
+    if (sv) { ex.design = sv; hits++ }
   }
 
   // Descuento

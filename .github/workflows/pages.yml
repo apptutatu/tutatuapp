@@ -1,5 +1,5 @@
 # Publica la app en modo demo en GitHub Pages cada vez que se sube un cambio a main.
-# Queda en: https://apptutatu.github.io/tutatuapp/
+# Queda en: https://apptutatu.github.io/tutatuapp/ (TUTATU) y https://apptutatu.github.io/tutatuapp/mimo/ (MIMO)
 name: Publicar demo en GitHub Pages
 
 on:
@@ -30,8 +30,15 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /tutatuapp/
+      # MIMO: la misma app para barberos, lashistas, manicuristas y peluqueras, en /tutatuapp/mimo/
+      - run: npx vite build --outDir dist/mimo
+        env:
+          BASE_PATH: /tutatuapp/mimo/
+          VITE_BRAND: mimo
       # GitHub Pages no conoce las rutas de la app; con 404.html igual a index.html, /t/alex y /anio abren bien.
-      - run: cp dist/index.html dist/404.html
+      # Una ruta de MIMO que no existe pasa por el 404 de TUTATU: este script la manda a MIMO, que la recupera.
+      - run: |
+          sed 's#<head>#<head><script>var b="/tutatuapp/mimo/";if(location.pathname.indexOf(b)===0||location.pathname+"/"===b){sessionStorage.setItem("spa-redirect",location.pathname+location.search+location.hash);location.replace(b)}</script>#' dist/index.html > dist/404.html
       - uses: actions/configure-pages@v5
         with:
           enablement: true

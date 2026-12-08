@@ -5,12 +5,15 @@ import { Sheet } from './Sheet'
 import { balanceOf } from '../lib/engine'
 import { clp, prettyDate } from '../lib/format'
 import { I } from './Icons'
+import { palabras } from '../lib/oficios'
+import { BRAND } from '../brand/brand'
 
 const METHODS: Payment['method'][] = ['transferencia', 'efectivo', 'tarjeta', 'otro']
 
 /** Las dos únicas acciones manuales: confirmar abono, y confirmar pago final + sesión hecha. */
 export function ConfirmSheet({ booking, kind, onClose, noticeId }: { booking: Booking; kind: 'abono' | 'pago'; onClose: () => void; noticeId?: string }) {
   const { db, run, toast } = useApp()
+  const p = palabras(db?.artist.oficio)
   const client = db!.clients.find((c) => c.id === booking.clientId)
   const bal = balanceOf(db!, booking)
   const [amount, setAmount] = useState(String(kind === 'abono' ? booking.deposit : bal.due))
@@ -30,8 +33,8 @@ export function ConfirmSheet({ booking, kind, onClose, noticeId }: { booking: Bo
 
   return (
     <Sheet onClose={onClose} label={kind === 'abono' ? 'Confirmar abono' : 'Confirmar pago y sesión'}>
-      <h2>{kind === 'abono' ? '¿Te llegó el abono?' : '¿Te pagaron y tatuaste?'}</h2>
-      <p className="mute small">Revisa tu banco antes de confirmar. TUTATU nunca da por pagado algo sólo porque lo dicen en el chat.</p>
+      <h2>{kind === 'abono' ? '¿Te llegó el abono?' : `¿Te pagaron y ${p.hice === 'tatué' ? 'tatuaste' : 'atendiste'}?`}</h2>
+      <p className="mute small">Revisa tu banco antes de confirmar. {BRAND.name} nunca da por pagado algo sólo porque lo dicen en el chat.</p>
       <div className="card">
         <div className="row between"><b>{client?.name}</b><span className="pill">{prettyDate(booking.date)}{booking.hour ? ` · ${booking.hour}` : ''}</span></div>
         <div className="mute small">{booking.title}</div>
@@ -48,7 +51,7 @@ export function ConfirmSheet({ booking, kind, onClose, noticeId }: { booking: Bo
         {METHODS.map((m) => <button key={m} className={m === method ? 'on' : ''} onClick={() => setMethod(m)}>{m}</button>)}
       </div>
       <button className="btn or full" disabled={kind === 'abono' && n <= 0} onClick={go}>
-        {I.check}{kind === 'abono' ? `Recibí el abono de ${clp(n)}` : `Recibí ${clp(n)} y tatué`}
+        {I.check}{kind === 'abono' ? `Recibí el abono de ${clp(n)}` : `Recibí ${clp(n)} y ${p.hice}`}
       </button>
       {noticeId && (
         <button className="btn ghost full" onClick={async () => { await run((s) => s.dismissNotice(noticeId), 'Aviso descartado'); onClose() }}>
@@ -63,6 +66,7 @@ export function ConfirmSheet({ booking, kind, onClose, noticeId }: { booking: Bo
 /** Editar una reserva y manejar excepciones (cambio de fecha, cancelación, devolución, no asistió). */
 export function BookingSheet({ booking, onClose }: { booking: Booking; onClose: () => void }) {
   const { db, run } = useApp()
+  const p = palabras(db?.artist.oficio)
   const client = db!.clients.find((c) => c.id === booking.clientId)
   const [f, setF] = useState({ title: booking.title, price: String(booking.price), discountPct: String(booking.discountPct), deposit: String(booking.deposit), date: booking.date ?? '', hour: booking.hour ?? '' })
   const [mode, setMode] = useState<'edit' | 'cancel' | 'confirm-abono' | 'confirm-pago'>('edit')
@@ -87,7 +91,7 @@ export function BookingSheet({ booking, onClose }: { booking: Booking; onClose: 
     <Sheet onClose={onClose} label="Reserva">
       <div className="row between"><h2>{client?.name}</h2><StatusPill s={booking.status} /></div>
       {mode === 'edit' && <>
-        <label>Qué se tatúa<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+        <label>{p.queSeHace}<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
         <div className="kpis">
           <label>Precio<input inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
           <label>Descuento %<input inputMode="numeric" value={f.discountPct} onChange={(e) => setF({ ...f, discountPct: e.target.value })} /></label>
@@ -98,7 +102,7 @@ export function BookingSheet({ booking, onClose }: { booking: Booking; onClose: 
         </div>
         <button className="btn full" onClick={save}>Guardar cambios</button>
         {['cotizado', 'por_abonar'].includes(booking.status) && <button className="btn or full" onClick={() => setMode('confirm-abono')}>Recibí el abono</button>}
-        {booking.status === 'agendado' && <button className="btn or full" onClick={() => setMode('confirm-pago')}>Recibí el pago y tatué</button>}
+        {booking.status === 'agendado' && <button className="btn or full" onClick={() => setMode('confirm-pago')}>Recibí el pago y {p.hice}</button>}
         {!['realizado', 'cancelado', 'no_asistio'].includes(booking.status) && (
           <div className="btns">
             <button className="btn ghost sm" onClick={() => setMode('cancel')}>Cancelar reserva</button>

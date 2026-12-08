@@ -5,11 +5,14 @@ import { Top } from '../components/Top'
 import { ConfirmSheet, BookingSheet, StatusPill } from '../components/BookingSheets'
 import { Ad } from '../components/Ad'
 import { summary, balanceOf } from '../lib/engine'
+import { lemaDe, BRAND } from '../brand/brand'
+import { palabras } from '../lib/oficios'
 import { addDays, clp, dayOf, timeAgo, todayISO, whenText } from '../lib/format'
 import type { Booking, Notice } from '../lib/types'
 
 export default function Hoy() {
   const { db } = useApp()
+  const p = palabras(db?.artist.oficio)
   const [range, setRange] = useState<'dia' | 'semana'>('dia')
   const [confirm, setConfirm] = useState<{ b: Booking; kind: 'abono' | 'pago'; notice?: string } | null>(null)
   const [edit, setEdit] = useState<Booking | null>(null)
@@ -33,7 +36,7 @@ export default function Hoy() {
     <main className="app">
       <Top right={<Link to="/asistente" className="btn ghost sm" aria-label="Asistente">✦</Link>} />
       <h1>Hola, {db.artist.name} 👋</h1>
-      <p className="mute" style={{ marginTop: 6 }}>Tú tatúas. TUTATU les recuerda que sigues aquí.</p>
+      <p className="mute" style={{ marginTop: 6 }}>{lemaDe(db?.artist.oficio)}</p>
 
       {sm.notices.length > 0 && <>
         <div className="sec">Necesita tu toque</div>
@@ -69,7 +72,7 @@ export default function Hoy() {
         <b>Tu año en números →</b><span className="small mute">Agenda, ingresos por mes y clientes que volvieron.</span>
       </Link>
 
-      <div className="sec">Hoy tatúas</div>
+      <div className="sec">{p.hoy}</div>
       {todays.length === 0 ? <div className="card line empty">Nada agendado para hoy.</div> : (
         <div className="stack">
           {todays.map((b) => (
@@ -77,7 +80,7 @@ export default function Hoy() {
               <div className="row between"><b>{b.hour ?? '—'} · {name(b.clientId)}</b><StatusPill s={b.status} /></div>
               <span className="mute small">{b.title} · falta {clp(balanceOf(db, b).due)}</span>
               <div className="btns">
-                <button className="btn or sm" onClick={() => setConfirm({ b, kind: 'pago' })}>Recibí el pago y tatué</button>
+                <button className="btn or sm" onClick={() => setConfirm({ b, kind: 'pago' })}>Recibí el pago y {p.hice}</button>
                 <button className="btn ghost sm" onClick={() => setEdit(b)}>Editar</button>
               </div>
             </div>
@@ -89,7 +92,7 @@ export default function Hoy() {
 
       <div className="sec">Avisos que salieron solos</div>
       <div className="card">
-        {autos.length === 0 ? <p className="mute small">Cuando confirmes abonos y sesiones, aquí verás lo que TUTATU envió solo.</p> :
+        {autos.length === 0 ? <p className="mute small">Cuando confirmes abonos y sesiones, aquí verás lo que {BRAND.name} envió solo.</p> :
           autos.map((r) => (
             <div key={r.id} className="row" style={{ alignItems: 'flex-start' }}>
               <span className="pill li">{r.channel === 'ambos' ? 'Tarjeta + WhatsApp' : r.channel === 'wallet' ? 'Tarjeta' : 'WhatsApp'}</span>

@@ -8,11 +8,13 @@ import type { Plan } from '../lib/types'
 import { AutoMessagesSettings } from '../components/AutoMessages'
 import { WalletCard } from '../components/WalletCard'
 import { autoOf } from '../lib/engine'
+import { BRAND, isMimo } from '../brand/brand'
+import { OFICIOS, OFICIOS_MIMO, type Oficio } from '../lib/oficios'
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
   { k: 'ink', name: 'Ink', price: '$6.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
-  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: ['Todo Ink', 'Campañas', 'Varios tatuadores', 'Reportes'] },
+  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: ['Todo Ink', 'Campañas', 'Varias personas en tu equipo', 'Reportes'] },
 ]
 
 export default function Perfil() {
@@ -26,7 +28,7 @@ export default function Perfil() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: ['depositDefault', 'stampsForReward'].includes(k) ? Number(e.target.value.replace(/\D/g, '')) || 0 : e.target.value })
   const share = async () => {
-    if (navigator.share) await navigator.share({ title: `${db.artist.studio} en TUTATU`, url: link }).catch(() => {})
+    if (navigator.share) await navigator.share({ title: `${db.artist.studio} en ${BRAND.name}`, url: link }).catch(() => {})
     else { await navigator.clipboard?.writeText(link); run(async (s) => s.load(), 'Link copiado') }
   }
   return (
@@ -41,7 +43,7 @@ export default function Perfil() {
         <b style={{ wordBreak: 'break-all' }}>{link}</b>
         <div className="btns">
           <button className="btn ink sm" onClick={share}>Compartir link</button>
-          <a className="btn ink sm" href={qr} download={`tutatu-qr-${db.artist.slug}.png`}>Descargar QR</a>
+          <a className="btn ink sm" href={qr} download={`${BRAND.id}-qr-${db.artist.slug}.png`}>Descargar QR</a>
           <a className="btn ink sm" href={`${import.meta.env.BASE_URL}t/${db.artist.slug}`} target="_blank" rel="noreferrer">Ver como cliente</a>
         </div>
       </div>
@@ -58,19 +60,31 @@ export default function Perfil() {
 
       <div className="sec">Datos</div>
       <div className="stack">
+        {isMimo && (
+          <label>Tu oficio
+            <select value={db.artist.oficio ?? 'barberia'} onChange={(e) => {
+              const o = e.target.value as Oficio
+              if (mode === 'demo') run(async (s) => { const d = await s.reset!(o); setF({ ...d.artist }); return d }, `Demo de ${OFICIOS[o].p.oficio}`)
+              else run((s) => s.updateArtist({ oficio: o }), 'Oficio guardado')
+            }}>
+              {OFICIOS_MIMO.map((o) => <option key={o} value={o}>{OFICIOS[o].p.oficio}</option>)}
+            </select>
+            {mode === 'demo' && <span className="tiny mute">En la demo, cambiar de oficio carga sus datos de ejemplo.</span>}
+          </label>
+        )}
         <div className="kpis">
           <label>Tu nombre<input value={f.name} onChange={set('name')} /></label>
           <label>Estudio<input value={f.studio} onChange={set('studio')} /></label>
           <label>Ciudad<input value={f.city} onChange={set('city')} /></label>
           <label>Instagram<input value={f.instagram ?? ''} onChange={set('instagram')} /></label>
           <label>WhatsApp (569…)<input inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></label>
-          <label>Link (tutatu.cl/t/…)<input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} /></label>
+          <label>Tu link (…/t/tu-nombre)<input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} /></label>
           <label>Abono por defecto<input inputMode="numeric" value={f.depositDefault} onChange={set('depositDefault')} /></label>
           <label>Sellos para premio<input inputMode="numeric" value={f.stampsForReward} onChange={set('stampsForReward')} /></label>
         </div>
         <label>Premio<input value={f.rewardText} onChange={set('rewardText')} /></label>
         <label>Bio<textarea value={f.bio ?? ''} onChange={set('bio')} style={{ minHeight: 80 }} /></label>
-        <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, auto: _auto, ...rest } = f; void _plan; void _id; void _auto; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
+        <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, auto: _auto, oficio: _of, ...rest } = f; void _plan; void _id; void _auto; void _of; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
         <span className="tiny mute">Abono por defecto: {clp(f.depositDefault)}</span>
       </div>
 
@@ -91,7 +105,7 @@ export default function Perfil() {
       <div className="sec">Cuenta</div>
       <div className="btns">
         {mode === 'demo' && <button className="btn ghost sm" onClick={() => run(async (s) => { const d = await s.reset!(); setF({ ...d.artist }); return d }, 'Datos de ejemplo restaurados')}>Reiniciar demo</button>}
-        {supabase && <button className="btn ghost sm" onClick={async () => { await supabase!.auth.signOut(); location.href = '/' }}>Cerrar sesión</button>}
+        {supabase && <button className="btn ghost sm" onClick={async () => { await supabase!.auth.signOut(); location.href = import.meta.env.BASE_URL }}>Cerrar sesión</button>}
       </div>
     </main>
   )

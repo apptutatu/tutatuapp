@@ -144,3 +144,10 @@ label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
 .wallet-qr{background:#fff;color:var(--ink);border-radius:14px;padding:12px;display:grid;justify-items:center;gap:4px;width:150px;justify-self:center}
 .wallet-qr img{width:120px;height:120px;image-rendering:pixelated}
 .btn.gw{background:#000;color:#fff;border:1.5px solid #5f6368}
+
+/* MIMO: la misma app con colores más suaves (rosa y durazno) */
+[data-brand=mimo]{--or:#F2789A;--li:#FFC9A3}
+.oficios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card.oficio{display:grid;gap:6px;justify-items:start;text-align:left;padding:18px}
+.oficio-emoji{font-size:30px;line-height:1}
+@media (min-width:980px){.oficios{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -4,11 +4,13 @@ import { useApp } from '../state'
 import { I } from '../components/Icons'
 import { yearStats } from '../lib/engine'
 import { clp, prettyDate, todayISO } from '../lib/format'
+import { palabras } from '../lib/oficios'
 
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
 export default function Anio() {
   const { db } = useApp()
+  const p = palabras(db?.artist.oficio)
   if (!db) return null
   const st = yearStats(db)
   const max = Math.max(1, ...st.months.map((m) => m.income))
@@ -24,7 +26,7 @@ export default function Anio() {
 
       <div className="kpis" style={{ marginTop: 16 }}>
         <div className="card li"><span className="small mute">Ingresos del año</span><span className="big">{clp(st.income)}</span></div>
-        <div className="card"><span className="small mute">Tatuajes hechos</span><span className="big">{st.sessions}</span></div>
+        <div className="card"><span className="small mute">{p.Servicios} hechos</span><span className="big">{st.sessions}</span></div>
         <div className="card"><span className="small mute">Ticket promedio</span><span className="big">{clp(st.avg)}</span></div>
         <div className="card"><span className="small mute">Clientes que volvieron</span><span className="big">{st.returning}</span></div>
       </div>
@@ -34,7 +36,7 @@ export default function Anio() {
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 160 }}>
           {st.months.map((m, i) => (
             <div key={i} title={`${MES[i]}: ${clp(m.income)}`} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
-              <div style={{ height: `${Math.round((m.income / max) * 100)}%`, minHeight: m.income ? 4 : 0, background: i === thisMonth ? '#FF5B1F' : '#D8F34A', borderRadius: '6px 6px 2px 2px' }} />
+              <div style={{ height: `${Math.round((m.income / max) * 100)}%`, minHeight: m.income ? 4 : 0, background: i === thisMonth ? 'var(--or)' : 'var(--li)', borderRadius: '6px 6px 2px 2px' }} />
             </div>
           ))}
         </div>
@@ -54,7 +56,7 @@ export default function Anio() {
       <div className="sec">Tus clientes que más vuelven</div>
       <div className="list">{top.map((c) => (
         <Link key={c.id} to={`/clientes/${c.id}`} className="item" style={{ textDecoration: 'none' }}>
-          <span className="grow"><span className="t">{c.name}</span><span className="s">{c.sessions} tatuajes · {clp(c.totalSpent)}</span></span>
+          <span className="grow"><span className="t">{c.name}</span><span className="s">{c.sessions} {p.servicios} · {clp(c.totalSpent)}</span></span>
         </Link>))}</div>
     </main>
   )

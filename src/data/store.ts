@@ -1,3 +1,4 @@
+import type { Oficio } from '../lib/oficios'
 import type { Artist, Booking, DB, Message, Payment } from '../lib/types'
 
 /** Lo que la app necesita del "backend". Hay dos: demo (navegador) y Supabase (real). */
@@ -18,5 +19,5 @@ export interface Store {
   /** Programa un mensaje de campaña (ya filtrado por permisos y frecuencia). */
   scheduleCampaign(clientIds: string[], text: string, sendAt?: string, wa?: boolean): Promise<DB>
   updateClient(id: string, patch: { notes?: string; name?: string; phone?: string }): Promise<DB>
-  reset?(): Promise<DB>
+  reset?(oficio?: Oficio): Promise<DB>
 }

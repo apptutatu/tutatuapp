@@ -1,5 +1,6 @@
 // Reglas de negocio de TUTATU, puras (sin red). Las usa el modo demo y
 // replican lo que hace la base de datos real (supabase/migrations/0001_init.sql).
+import { oficioDe } from './oficios'
 import { AUTO_DEFAULT, type Booking, type Client, type DB, type Extraction, type Payment, type Reminder, type Segment } from './types'
 import { addDays, addTime, clp, dayOf, todayISO, uid } from './format'
 import { finalPrice } from './extract'
@@ -23,7 +24,7 @@ export function applyExtraction(db: DB, clientId: string, ex: Extraction): Booki
   let b = db.bookings.find((x) => x.clientId === clientId && ['cotizado', 'por_abonar', 'agendado'].includes(x.status))
   if (!b) {
     b = {
-      id: uid(), clientId, title: 'Tatuaje', durationH: 2, price: 0, discountPct: 0,
+      id: uid(), clientId, title: oficioDe(db.artist.oficio).p.Servicios.replace(/s$/, ''), durationH: 2, price: 0, discountPct: 0,
       deposit: db.artist.depositDefault, status: 'cotizado', createdAt: new Date().toISOString(),
     }
     db.bookings.push(b)
@@ -56,7 +57,8 @@ export function applyExtraction(db: DB, clientId: string, ex: Extraction): Booki
 
 export const autoOf = (db: DB): typeof AUTO_DEFAULT => {
   const a = db.artist.auto as Partial<typeof AUTO_DEFAULT> | undefined
-  return { avisos: Array.isArray(a?.avisos) ? a!.avisos : AUTO_DEFAULT.avisos, cupo: a?.cupo ?? AUTO_DEFAULT.cupo, cupoWa: a?.cupoWa ?? false }
+  const def = oficioDe(db.artist.oficio).auto
+  return { avisos: Array.isArray(a?.avisos) ? a!.avisos : def.avisos, cupo: a?.cupo ?? def.cupo, cupoWa: a?.cupoWa ?? false }
 }
 const citaISO = (date: string, hour?: string) => `${date}T${hour ?? '12:00'}:00`
 

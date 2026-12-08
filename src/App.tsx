@@ -14,12 +14,16 @@ import Asistente from './screens/Asistente'
 import Anio from './screens/Anio'
 import Publico from './screens/Publico'
 import { Login, Onboarding } from './screens/Login'
+import ElegirOficio from './screens/ElegirOficio'
+import { demoPideOficio } from './data/demoStore'
 
 function ArtistApp() {
-  const { db, error } = useApp()
+  const { db, error, mode } = useApp()
+  const [pide, setPide] = useState(() => mode === 'demo' && demoPideOficio())
   if (error === 'NO_ARTIST') return <Onboarding />
   if (error) return <main className="app"><div className="card line empty">No pudimos cargar tus datos: {error}</div></main>
   if (!db) return <main className="app"><p className="mute">Cargando…</p></main>
+  if (pide) return <ElegirOficio onDone={() => setPide(false)} />
   return (
     <>
       <Routes>

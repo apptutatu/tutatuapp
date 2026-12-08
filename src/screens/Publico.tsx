@@ -8,8 +8,10 @@ import { I } from '../components/Icons'
 import { waLink } from '../lib/format'
 import { WalletCard } from '../components/WalletCard'
 import { PUBLIC_URL } from '../lib/supabase'
+import { palabras, type Oficio } from '../lib/oficios'
+import { BRAND } from '../brand/brand'
 
-interface PubArtist { slug: string; name: string; studio: string; city: string; whatsapp: string; instagram?: string; bio?: string; stamps_for_reward: number; reward_text: string; plan: string }
+interface PubArtist { slug: string; name: string; studio: string; city: string; whatsapp: string; instagram?: string; bio?: string; stamps_for_reward: number; reward_text: string; plan: string; oficio?: Oficio }
 
 export default function Publico() {
   const { slug = '' } = useParams()
@@ -29,7 +31,7 @@ export default function Publico() {
       } else {
         const db = await demoStore.load()
         const x = db.artist
-        setA(x.slug === slug ? { slug: x.slug, name: x.name, studio: x.studio, city: x.city, whatsapp: x.whatsapp, instagram: x.instagram, bio: x.bio, stamps_for_reward: x.stampsForReward, reward_text: x.rewardText, plan: x.plan } : null)
+        setA(x.slug === slug ? { slug: x.slug, name: x.name, studio: x.studio, city: x.city, whatsapp: x.whatsapp, instagram: x.instagram, bio: x.bio, stamps_for_reward: x.stampsForReward, reward_text: x.rewardText, plan: x.plan, oficio: x.oficio } : null)
       }
     })()
   }, [slug])
@@ -61,7 +63,7 @@ export default function Publico() {
     location.href = data.url
   }
 
-  const quote = waLink(a.whatsapp, `Hola ${a.name}! Te escribo desde tu link de TUTATU. Quiero cotizar un tatuaje: `)
+  const quote = waLink(a.whatsapp, `Hola ${a.name}! Te escribo desde tu link de ${BRAND.name}. ${palabras(a.oficio).cotizar}`)
 
   return (
     <main className="app pub" style={{ paddingBottom: 40 }}>
@@ -74,7 +76,7 @@ export default function Publico() {
       </div>
 
       {step === 'home' && <div className="stack" style={{ marginTop: 14 }}>
-        <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar por WhatsApp</a>
+        <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} {palabras(a.oficio).boton}</a>
         <button className="btn li full" onClick={() => setStep('save')}>Unirme al grupo de {a.name}</button>
         <div className="card">
           <b>Tarjeta de sellos</b>
@@ -86,7 +88,7 @@ export default function Publico() {
 
       {step === 'save' && <div className="stack" style={{ marginTop: 14 }}>
         <h2>Únete al grupo de {a.name}</h2>
-        <p className="small mute">Te llegan sus avisos al celular: cuidados de tu tatuaje, cupos libres y descuentos. Sin descargar nada.</p>
+        <p className="small mute">Te llegan sus avisos al celular: cuidados, cupos libres y descuentos. Sin descargar nada.</p>
         <label>Tu nombre<input autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <label>Tu WhatsApp<input inputMode="tel" autoComplete="tel" placeholder="+56 9 …" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
         <label className="row" style={{ color: 'var(--bone)', fontWeight: 600 }}><input type="checkbox" style={{ width: 22 }} checked={f.rem} onChange={(e) => setF({ ...f, rem: e.target.checked })} />Quiero avisos de mis citas y cuidados de mi tatuaje</label>

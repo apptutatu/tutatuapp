@@ -5,6 +5,7 @@ import { useApp } from '../state'
 import { I } from '../components/Icons'
 import { balanceOf, segmentOf } from '../lib/engine'
 import { addDays, clp, todayISO } from '../lib/format'
+import { BRAND } from '../brand/brand'
 
 export default function Asistente() {
   const { db } = useApp()
@@ -40,7 +41,7 @@ export default function Asistente() {
   return (
     <main className="app">
       <div className="top"><Link to="/" className="btn ghost sm">{I.back} Hoy</Link></div>
-      <h1>Pregúntale a TUTATU</h1>
+      <h1>Pregúntale a {BRAND.name}</h1>
       <div className="stack" style={{ marginTop: 16 }}>
         {Object.keys(QS).map((k) => <button key={k} className={`card tap ${q === k ? 'li' : ''}`} onClick={() => setQ(k)}><b>{k}</b>{q === k && <span style={{ whiteSpace: 'pre-line' }}>{QS[k]()}</span>}</button>)}
       </div>

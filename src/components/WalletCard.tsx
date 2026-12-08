@@ -39,7 +39,7 @@ export function WalletCard({ studio, clientName, stamps, goal, reward, link, avi
         </div>
         <div className="stamps" style={{ color: 'var(--li)' }}>{Array.from({ length: goal }, (_, i) => <i key={i} className={i < stamps ? 'on' : ''} />)}</div>
         <span className="small" style={{ opacity: .8 }}>Tu premio: {reward}</span>
-        <div className="wallet-qr">{qr && <img src={qr} alt="Código QR de la página del tatuador" />}<span className="tiny">Muéstralo en el estudio</span></div>
+        <div className="wallet-qr">{qr && <img src={qr} alt="Código QR de la página del profesional" />}<span className="tiny">Muéstralo al llegar</span></div>
       </div>
     </div>
   )
