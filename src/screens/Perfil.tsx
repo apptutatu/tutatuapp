@@ -13,8 +13,8 @@ import { OFICIOS, OFICIOS_MIMO, type Oficio } from '../lib/oficios'
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
-  { k: 'ink', name: 'Ink', price: '$6.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
-  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: ['Todo Ink', 'Campañas', 'Varias personas en tu equipo', 'Reportes'] },
+  { k: 'ink', name: isMimo ? 'Plus' : 'Ink', price: '$6.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
+  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: [isMimo ? 'Todo Plus' : 'Todo Ink', 'Campañas', 'Varias personas en tu equipo', 'Reportes'] },
 ]
 
 export default function Perfil() {
