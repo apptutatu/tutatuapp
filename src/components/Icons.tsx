@@ -5,6 +5,7 @@ export const I = {
   cal: <svg viewBox="0 0 24 24"><rect {...P} x="4" y="5" width="16" height="15" rx="3" /><path {...P} d="M4 10h16M9 3v4M15 3v4" /></svg>,
   users: <svg viewBox="0 0 24 24"><circle {...P} cx="9" cy="8" r="3.5" /><path {...P} d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.6 5.2" /></svg>,
   user: <svg viewBox="0 0 24 24"><circle {...P} cx="12" cy="8" r="4" /><path {...P} d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>,
+  chart: <svg viewBox="0 0 24 24"><path {...P} d="M4 20h16M7 16v-5M12 16V6M17 16v-8" /></svg>,
   spark: <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /></svg>,
   back: <svg viewBox="0 0 24 24" width="22" height="22"><path {...P} strokeWidth={2.4} d="M19 12H5M11 6l-6 6 6 6" /></svg>,
   check: <svg viewBox="0 0 24 24" width="20" height="20"><path {...P} strokeWidth={2.6} d="M5 12l5 5 9-10" /></svg>,

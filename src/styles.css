@@ -100,3 +100,36 @@ label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
 .pill{flex:none;white-space:nowrap}
 .row.between>.tiny{white-space:nowrap;flex:none}
 .card .row.between{align-items:flex-start}
+
+/* ---------- Computador: página web con menú lateral ---------- */
+.nav-brand,.nav-foot,.nav a.desk{display:none}
+@media (min-width:980px){
+  body{font-size:16px}
+  .app{max-width:1120px;padding:36px 48px 60px}
+  body:has(.nav) .app{margin:0 0 0 248px}
+  body:has(.nav) .app .top .brand{visibility:hidden}
+  .app.stack,.app[style]{max-width:560px}
+  h1{font-size:38px}
+  .nav{left:0;top:0;bottom:0;transform:none;width:248px;flex-direction:column;align-items:stretch;gap:4px;padding:28px 16px;border-radius:0;background:var(--ink2);box-shadow:none;border-right:1px solid var(--ink3)}
+  .nav-brand{display:flex;align-items:center;gap:10px;color:var(--or);padding:0 12px 26px}
+  .nav-brand .wm{color:var(--bone)}
+  .nav a,.nav a.desk{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:auto;height:48px;padding:0 16px;border-radius:14px;font-size:15px}
+  .nav a:hover{background:var(--ink3);color:var(--bone)}
+  .nav a.active,.nav a.active:hover{background:var(--or);color:var(--ink)}
+  .nav-foot{display:block;margin-top:auto;padding:0 12px;font-size:12px;color:var(--mute)}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .list .item:hover{background:var(--ink3)}
+  .card.tap:hover{filter:brightness(1.08)}
+  .sheet-bg{align-items:center}
+  .sheet{border-radius:28px;max-width:600px;max-height:86vh;padding:28px}
+  .toast{bottom:32px;left:calc(50% + 124px)}
+  .wa-body{max-height:60vh}
+  .stack>.btn.full{max-width:420px}
+  /* Página del cliente (QR / link): sin menú, en dos columnas */
+  .app.pub{margin:0 auto;max-width:1040px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px 40px;align-items:start;padding-top:40px}
+  .app.pub .top{grid-column:1/-1}
+  .app.pub>.card.or{padding:40px;min-height:420px;align-content:end;border-radius:32px}
+  .app.pub>.card.or h1{font-size:56px}
+  .app.pub>.stack{margin-top:0!important}
+  .app.pub .stack>.btn.full{max-width:none}
+}

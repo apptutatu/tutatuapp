@@ -49,7 +49,7 @@ export default function Publico() {
   const quote = waLink(a.whatsapp, `Hola ${a.name}! Te escribo desde tu link de TUTATU. Quiero cotizar un tatuaje: `)
 
   return (
-    <main className="app" style={{ paddingBottom: 40 }}>
+    <main className="app pub" style={{ paddingBottom: 40 }}>
       <header className="top"><div className="brand"><Mark size={26} /><Wordmark className="wm" height={14} /></div></header>
       <div className="card or" style={{ gap: 6 }}>
         <span className="small mute">{a.city}</span>
