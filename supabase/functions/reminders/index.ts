@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   for (const r of due ?? []) {
     // deno-lint-ignore no-explicit-any
     const c = r.clients as any, a = r.artists as any
-    const allowed = r.kind === 'reactivacion' ? c?.consent_promos : c?.consent_reminders
+    const allowed = ['reactivacion', 'cupo'].includes(r.kind) ? c?.consent_promos : c?.consent_reminders
     if (!allowed || !c?.phone) { await admin.from('reminders').update({ status: 'cancelado' }).eq('id', r.id); skipped++; continue }
     let ok = false
     if (TOKEN && a?.wa_phone_number_id) {

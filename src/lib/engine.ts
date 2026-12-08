@@ -1,6 +1,6 @@
 // Reglas de negocio de TUTATU, puras (sin red). Las usa el modo demo y
 // replican lo que hace la base de datos real (supabase/migrations/0001_init.sql).
-import type { Booking, Client, DB, Extraction, Payment, Reminder, Segment } from './types'
+import { AUTO_DEFAULT, type Booking, type Client, type DB, type Extraction, type Payment, type Reminder, type Segment } from './types'
 import { addDays, clp, todayISO, uid } from './format'
 import { finalPrice } from './extract'
 
@@ -54,6 +54,8 @@ export function applyExtraction(db: DB, clientId: string, ex: Extraction): Booki
   return b
 }
 
+export const autoOf = (db: DB) => ({ ...AUTO_DEFAULT, ...(db.artist.auto ?? {}) })
+
 function schedule(db: DB, r: Omit<Reminder, 'id' | 'status'>) {
   const c = db.clients.find((x) => x.id === r.clientId)
   if (!c?.consentReminders) return // sin permiso, no se programa nada
@@ -69,8 +71,7 @@ export function confirmDeposit(db: DB, bookingId: string, amount: number, method
   b.deposit = amount
   if (b.date) {
     const when = b.hour ? ` a las ${b.hour}` : ''
-    schedule(db, { clientId: b.clientId, bookingId, kind: 'recordatorio_cita', channel: 'wallet', sendAt: addDays(b.date, -1), text: `Mañana es tu sesión${when}. Llega descansado, comido e hidratado ✨` })
-    schedule(db, { clientId: b.clientId, bookingId, kind: 'recordatorio_cita', channel: 'whatsapp', sendAt: b.date, text: `Hoy nos vemos${when} 🖤 ¿Todo bien para tu sesión?` })
+    if (autoOf(db).citaDiaAntes) schedule(db, { clientId: b.clientId, bookingId, kind: 'recordatorio_cita', channel: 'wallet', sendAt: addDays(b.date, -1), text: `Mañana es tu sesión${when}. Llega descansado, comido e hidratado ✨` })
   }
   resolveNotices(db, bookingId, 'confirmar_abono')
 }
@@ -90,9 +91,10 @@ export function confirmSessionPaid(db: DB, bookingId: string, amount: number, me
   c.stamps += 1
   const reward = c.stamps >= db.artist.stampsForReward
   schedule(db, { clientId: c.id, bookingId, kind: 'sello', channel: 'wallet', sendAt: day, text: reward ? `¡Completaste tu tarjeta! Ganaste: ${db.artist.rewardText} 🎉` : `Sumaste un sello (${c.stamps}/${db.artist.stampsForReward}) 🖤` })
-  schedule(db, { clientId: c.id, bookingId, kind: 'cuidados', channel: 'whatsapp', sendAt: addDays(day, 1), text: 'Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas.' })
-  schedule(db, { clientId: c.id, bookingId, kind: 'resena', channel: 'whatsapp', sendAt: addDays(day, 7), text: '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐' })
-  schedule(db, { clientId: c.id, bookingId, kind: 'reactivacion', channel: 'wallet', sendAt: addDays(day, 120), text: '¿Se viene el próximo? Tienes prioridad en la agenda 👀' })
+  const a = autoOf(db)
+  if (a.cuidados.on) schedule(db, { clientId: c.id, bookingId, kind: 'cuidados', channel: 'whatsapp', sendAt: addDays(day, a.cuidados.dias), text: a.cuidados.texto })
+  if (a.resena.on) schedule(db, { clientId: c.id, bookingId, kind: 'resena', channel: 'whatsapp', sendAt: addDays(day, a.resena.dias), text: '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐' })
+  if (a.proximo.on) schedule(db, { clientId: c.id, bookingId, kind: 'reactivacion', channel: 'wallet', sendAt: addDays(day, a.proximo.dias), text: a.proximo.texto })
   resolveNotices(db, bookingId, 'confirmar_pago')
   resolveNotices(db, bookingId, 'confirmar_abono')
   return { reward }
@@ -106,6 +108,18 @@ export function cancelBooking(db: DB, bookingId: string, refund = 0) {
   b.status = 'cancelado'
   if (refund > 0) db.payments.push({ id: uid(), bookingId, clientId: b.clientId, kind: 'devolucion', amount: -refund, method: 'transferencia', confirmedAt: new Date().toISOString() })
   db.reminders.forEach((r) => { if (r.bookingId === bookingId && r.status === 'programado') r.status = 'cancelado' })
+  // Cupo liberado: avisar a quienes aceptaron promociones (si el tatuador lo tiene activado y la cita era futura)
+  let avisados = 0
+  if (autoOf(db).cupo && b.date && b.date >= todayISO()) {
+    const when = `${b.date.split('-').reverse().slice(0, 2).join('/')}${b.hour ? ` a las ${b.hour}` : ''}`
+    for (const c of db.clients) {
+      if (c.id === b.clientId || !c.consentPromos) continue
+      db.reminders.push({ id: uid(), clientId: c.id, kind: 'cupo', channel: 'wallet', sendAt: todayISO(), text: `Se liberó un cupo el ${when}. ¿Lo quieres? Escríbeme 🖤`, status: 'programado' })
+      avisados++
+    }
+    if (avisados) db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `Avisamos el cupo libre a ${avisados} clientes`, body: 'Les llega a quienes aceptaron recibir avisos. Las respuestas te llegan a tu WhatsApp.' })
+  }
+  return avisados
 }
 export function rescheduleBooking(db: DB, bookingId: string, date: string, hour?: string) {
   const b = db.bookings.find((x) => x.id === bookingId)

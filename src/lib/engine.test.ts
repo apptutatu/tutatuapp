@@ -11,11 +11,11 @@ describe('reglas de negocio', () => {
     expect(db.payments.length).toBe(before)
     expect(db.notices[0].title).toContain('dice que transfirió')
   })
-  it('confirmar abono agenda y programa recordatorios', () => {
+  it('confirmar abono agenda y programa el recordatorio del día antes', () => {
     const db = seed()
     E.confirmDeposit(db, 'b1', 25000)
     expect(db.bookings.find((b) => b.id === 'b1')!.status).toBe('agendado')
-    expect(db.reminders.filter((r) => r.bookingId === 'b1').length).toBe(2)
+    expect(db.reminders.filter((r) => r.bookingId === 'b1').length).toBe(1)
     expect(db.notices.find((n) => n.id === 'n1')!.done).toBe(true)
   })
   it('confirmar pago final suma historial, sello y seguimiento; premio al completar', () => {
@@ -33,6 +33,28 @@ describe('reglas de negocio', () => {
     db.clients.find((x) => x.id === 'c1')!.consentReminders = false
     E.confirmDeposit(db, 'b1', 25000)
     expect(db.reminders.filter((r) => r.bookingId === 'b1').length).toBe(0)
+  })
+  it('los mensajes después del tatuaje siguen lo que eligió el tatuador', () => {
+    const db = seed()
+    E.confirmSessionPaid(db, 'b3', 140000)
+    const kinds = db.reminders.filter((r) => r.bookingId === 'b3' && r.status === 'programado').map((r) => r.kind).sort()
+    expect(kinds).toEqual(['cuidados', 'reactivacion', 'sello'])
+    const db2 = seed()
+    db2.artist.auto = { ...db2.artist.auto, cuidados: { ...db2.artist.auto.cuidados, on: false }, proximo: { ...db2.artist.auto.proximo, dias: 45 } }
+    E.confirmSessionPaid(db2, 'b3', 140000)
+    const rs = db2.reminders.filter((r) => r.bookingId === 'b3' && r.status === 'programado')
+    expect(rs.some((r) => r.kind === 'cuidados')).toBe(false)
+    const prox = rs.find((r) => r.kind === 'reactivacion')!
+    const diff = (new Date(prox.sendAt).getTime() - new Date(db2.bookings.find((b) => b.id === 'b3')!.date!).getTime()) / 864e5
+    expect(diff).toBe(45)
+  })
+  it('al cancelar una cita futura avisa el cupo solo a quienes aceptaron avisos', () => {
+    const db = seed()
+    const n = E.cancelBooking(db, 'b1', 0)
+    const cupos = db.reminders.filter((r) => r.kind === 'cupo')
+    expect(n).toBe(cupos.length)
+    expect(cupos.every((r) => db.clients.find((c) => c.id === r.clientId)!.consentPromos)).toBe(true)
+    expect(cupos.some((r) => r.clientId === 'c1')).toBe(false) // no a quien canceló
   })
   it('cancelar con devolución descuenta y apaga recordatorios', () => {
     const db = seed()

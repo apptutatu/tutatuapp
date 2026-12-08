@@ -5,6 +5,7 @@ import { Top } from '../components/Top'
 import { supabase, PUBLIC_URL } from '../lib/supabase'
 import { clp } from '../lib/format'
 import type { Plan } from '../lib/types'
+import { AutoMessagesSettings } from '../components/AutoMessages'
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
@@ -43,6 +44,9 @@ export default function Perfil() {
         </div>
       </div>
 
+      <div className="sec">Mensajes automáticos</div>
+      <AutoMessagesSettings />
+
       <div className="sec">Datos</div>
       <div className="stack">
         <div className="kpis">
@@ -57,7 +61,7 @@ export default function Perfil() {
         </div>
         <label>Premio<input value={f.rewardText} onChange={set('rewardText')} /></label>
         <label>Bio<textarea value={f.bio ?? ''} onChange={set('bio')} style={{ minHeight: 80 }} /></label>
-        <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, ...rest } = f; void _plan; void _id; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
+        <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, auto: _auto, ...rest } = f; void _plan; void _id; void _auto; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
         <span className="tiny mute">Abono por defecto: {clp(f.depositDefault)}</span>
       </div>
 

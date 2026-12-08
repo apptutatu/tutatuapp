@@ -1,5 +1,5 @@
 // Modo real: datos en Supabase. Las reglas viven en la base de datos (0001_init.sql).
-import type { Artist, Booking, DB, Notice } from '../lib/types'
+import { AUTO_DEFAULT, type Artist, type Booking, type DB, type Notice } from '../lib/types'
 import type { Store } from './store'
 import { supabase } from '../lib/supabase'
 
@@ -17,6 +17,7 @@ const toArtist = (a: any): Artist => ({
   id: a.id, slug: a.slug, name: a.name, studio: a.studio, city: a.city, whatsapp: a.whatsapp,
   instagram: a.instagram ?? undefined, bio: a.bio ?? undefined, plan: a.plan,
   depositDefault: a.deposit_default, stampsForReward: a.stamps_for_reward, rewardText: a.reward_text,
+  auto: { ...AUTO_DEFAULT, ...(a.auto ?? {}) },
 })
 const toBooking = (b: any): Booking => ({
   id: b.id, clientId: b.client_id, title: b.title, date: b.date ?? undefined, hour: b.hour ?? undefined,
@@ -73,6 +74,7 @@ export const supabaseStore: Store = {
     if (p.depositDefault !== undefined) row.deposit_default = p.depositDefault
     if (p.stampsForReward !== undefined) row.stamps_for_reward = p.stampsForReward
     if (p.rewardText !== undefined) row.reward_text = p.rewardText
+    if (p.auto !== undefined) row.auto = p.auto
     ok(await sb().from('artists').update(row).not('id', 'is', null))
     return load()
   },

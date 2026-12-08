@@ -1,5 +1,5 @@
 // Datos de ejemplo para el modo demo. Todo es ficticio.
-import type { DB } from '../lib/types'
+import { AUTO_DEFAULT, type DB } from '../lib/types'
 import { addDays, todayISO } from '../lib/format'
 
 export function seed(): DB {
@@ -11,7 +11,7 @@ export function seed(): DB {
     artist: {
       id: 'demo-artist', slug: 'lumbre-ink', name: 'Alex', studio: 'Lumbre Ink', city: 'Santiago',
       whatsapp: '56900000000', instagram: 'lumbre.ink', bio: 'Fine line y blackwork. Agenda abierta.',
-      plan: 'free', depositDefault: 25000, stampsForReward: 5, rewardText: '20% en tu próximo tatuaje',
+      plan: 'free', depositDefault: 25000, stampsForReward: 5, rewardText: '20% en tu próximo tatuaje', auto: AUTO_DEFAULT,
     },
     clients: [
       { id: 'c1', name: 'Valentina R.', phone: '56911111111', createdAt: ago(60 * 24 * 40), stamps: 1, totalSpent: 90000, sessions: 1, lastVisit: addDays(t, -60), consentReminders: true, consentPromos: true, source: 'qr' },

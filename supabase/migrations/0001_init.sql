@@ -19,6 +19,8 @@ create table public.artists (
   deposit_default int not null default 25000,
   stamps_for_reward int not null default 5,
   reward_text text not null default '20% en tu próximo tatuaje',
+  -- Momentos en que se le escribe al cliente. Los elige el tatuador. La IA nunca conversa por él.
+  auto jsonb not null default '{"citaDiaAntes":true,"cuidados":{"on":true,"dias":1,"texto":"Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas."},"proximo":{"on":true,"dias":30,"texto":"Ya pasó un mes desde tu último tatuaje. ¿Se viene el próximo? Tienes prioridad en la agenda 👀"},"resena":{"on":false,"dias":7},"cupo":true}',
   wa_phone_number_id text,           -- id del número en WhatsApp Cloud API (si lo conectó)
   created_at timestamptz not null default now()
 );
@@ -161,17 +163,17 @@ end $$;
 -- Acción manual 1: confirmar abono
 create or replace function public.confirm_deposit(p_booking uuid, p_amount int, p_method text default 'transferencia')
 returns void language plpgsql security definer set search_path = public as $$
-declare b bookings; a uuid := my_artist_id(); w text;
+declare b bookings; a uuid := my_artist_id(); w text; cfg jsonb;
 begin
   select * into b from bookings where id = p_booking and artist_id = a for update;
   if not found then raise exception 'Reserva no encontrada'; end if;
   if p_amount <= 0 then raise exception 'Monto inválido'; end if;
   insert into payments(artist_id, booking_id, client_id, kind, amount, method) values (a, b.id, b.client_id, 'abono', p_amount, p_method);
   update bookings set status = 'agendado', deposit = p_amount where id = b.id;
-  if b.date is not null then
+  select auto into cfg from artists where id = a;
+  if b.date is not null and coalesce((cfg->>'citaDiaAntes')::boolean, true) then
     w := coalesce(' a las ' || b.hour, '');
     perform _schedule(a, b.client_id, b.id, 'recordatorio_cita', 'wallet', b.date - 1, 'Mañana es tu sesión' || w || '. Llega descansado, comido e hidratado ✨');
-    perform _schedule(a, b.client_id, b.id, 'recordatorio_cita', 'whatsapp', b.date, 'Hoy nos vemos' || w || ' 🖤 ¿Todo bien para tu sesión?');
   end if;
   update notices set done = true where artist_id = a and action->>'refId' = b.id::text and action->>'kind' = 'confirmar_abono';
 end $$;
@@ -179,7 +181,7 @@ end $$;
 -- Acción manual 2: confirmar pago final + sesión realizada
 create or replace function public.confirm_session_paid(p_booking uuid, p_amount int, p_method text default 'transferencia')
 returns boolean language plpgsql security definer set search_path = public as $$
-declare b bookings; a uuid := my_artist_id(); paid int; st int; goal int; rew text; d date;
+declare b bookings; a uuid := my_artist_id(); paid int; st int; goal int; rew text; d date; cfg jsonb;
 begin
   select * into b from bookings where id = p_booking and artist_id = a for update;
   if not found then raise exception 'Reserva no encontrada'; end if;
@@ -191,19 +193,25 @@ begin
   select coalesce(sum(amount),0) into paid from payments where booking_id = b.id;
   update clients set sessions = sessions + 1, total_spent = total_spent + paid, last_visit = d, stamps = stamps + 1
     where id = b.client_id returning stamps into st;
-  select stamps_for_reward, reward_text into goal, rew from artists where id = a;
+  select stamps_for_reward, reward_text, auto into goal, rew, cfg from artists where id = a;
   perform _schedule(a, b.client_id, b.id, 'sello', 'wallet', d,
     case when st >= goal then '¡Completaste tu tarjeta! Ganaste: ' || rew || ' 🎉' else 'Sumaste un sello (' || st || '/' || goal || ') 🖤' end);
-  perform _schedule(a, b.client_id, b.id, 'cuidados', 'whatsapp', d + 1, 'Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas.');
-  perform _schedule(a, b.client_id, b.id, 'resena', 'whatsapp', d + 7, '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐');
-  perform _schedule(a, b.client_id, b.id, 'reactivacion', 'wallet', d + 120, '¿Se viene el próximo? Tienes prioridad en la agenda 👀');
+  if coalesce((cfg->'cuidados'->>'on')::boolean, true) then
+    perform _schedule(a, b.client_id, b.id, 'cuidados', 'whatsapp', d + coalesce((cfg->'cuidados'->>'dias')::int, 1), cfg->'cuidados'->>'texto');
+  end if;
+  if coalesce((cfg->'resena'->>'on')::boolean, false) then
+    perform _schedule(a, b.client_id, b.id, 'resena', 'whatsapp', d + coalesce((cfg->'resena'->>'dias')::int, 7), '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐');
+  end if;
+  if coalesce((cfg->'proximo'->>'on')::boolean, true) then
+    perform _schedule(a, b.client_id, b.id, 'reactivacion', 'wallet', d + coalesce((cfg->'proximo'->>'dias')::int, 30), cfg->'proximo'->>'texto');
+  end if;
   update notices set done = true where artist_id = a and action->>'refId' = b.id::text;
   return st >= goal;
 end $$;
 
 create or replace function public.cancel_booking(p_booking uuid, p_refund int default 0)
-returns void language plpgsql security definer set search_path = public as $$
-declare b bookings; a uuid := my_artist_id();
+returns int language plpgsql security definer set search_path = public as $$
+declare b bookings; a uuid := my_artist_id(); cfg jsonb; n int := 0;
 begin
   select * into b from bookings where id = p_booking and artist_id = a;
   if not found then raise exception 'Reserva no encontrada'; end if;
@@ -213,6 +221,20 @@ begin
     insert into payments(artist_id, booking_id, client_id, kind, amount) values (a, b.id, b.client_id, 'devolucion', -p_refund);
   end if;
   update reminders set status = 'cancelado' where booking_id = b.id and status = 'programado';
+  -- Cupo liberado: aviso a quienes aceptaron promociones
+  select auto into cfg from artists where id = a;
+  if coalesce((cfg->>'cupo')::boolean, true) and b.date is not null and b.date >= current_date then
+    insert into reminders(artist_id, client_id, kind, channel, send_at, text)
+    select a, c.id, 'cupo', 'wallet', current_date,
+      'Se liberó un cupo el ' || to_char(b.date, 'DD/MM') || coalesce(' a las ' || b.hour, '') || '. ¿Lo quieres? Escríbeme 🖤'
+    from clients c where c.artist_id = a and c.consent_promos and c.id <> b.client_id;
+    get diagnostics n = row_count;
+    if n > 0 then
+      insert into notices(artist_id, title, body) values (a, 'Avisamos el cupo libre a ' || n || ' clientes',
+        'Les llega a quienes aceptaron recibir avisos. Las respuestas te llegan a tu WhatsApp.');
+    end if;
+  end if;
+  return n;
 end $$;
 
 create or replace function public.reschedule_booking(p_booking uuid, p_date date, p_hour text default null)

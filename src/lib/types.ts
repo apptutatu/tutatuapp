@@ -15,6 +15,23 @@ export interface Artist {
   depositDefault: number // abono por defecto
   stampsForReward: number // sellos para el premio (ej: 5)
   rewardText: string // ej: "20% en tu próximo tatuaje"
+  auto: AutoMessages // cuándo se mandan mensajes automáticos (los elige el tatuador)
+}
+
+/** Momentos en que TUTATU le escribe al cliente. Los elige el tatuador; la IA nunca conversa por él. */
+export interface AutoMessages {
+  citaDiaAntes: boolean // recordatorio el día antes de la cita
+  cuidados: { on: boolean; dias: number; texto: string } // después del tatuaje
+  proximo: { on: boolean; dias: number; texto: string } // "ya pasó un mes, ¿se viene el próximo?"
+  resena: { on: boolean; dias: number }
+  cupo: boolean // si se cancela una cita, avisar el cupo libre a quienes aceptaron promociones
+}
+export const AUTO_DEFAULT: AutoMessages = {
+  citaDiaAntes: true,
+  cuidados: { on: true, dias: 1, texto: 'Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas.' },
+  proximo: { on: true, dias: 30, texto: 'Ya pasó un mes desde tu último tatuaje. ¿Se viene el próximo? Tienes prioridad en la agenda 👀' },
+  resena: { on: false, dias: 7 },
+  cupo: true,
 }
 
 export type Segment = 'nuevo' | 'activo' | 'frecuente' | 'dormido' | 'vip'
@@ -97,7 +114,7 @@ export interface Payment {
   confirmedAt: string // sólo existe si el tatuador lo confirmó
 }
 
-export type ReminderKind = 'recordatorio_cita' | 'cuidados' | 'resena' | 'reactivacion' | 'sello' | 'cumple'
+export type ReminderKind = 'recordatorio_cita' | 'cuidados' | 'resena' | 'reactivacion' | 'sello' | 'cumple' | 'cupo'
 export interface Reminder {
   id: string
   clientId: string

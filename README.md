@@ -8,8 +8,13 @@ cotizaciones, precios, descuentos y citas. Hay sólo dos acciones manuales:
 1. **Recibí el abono**
 2. **Recibí el pago y tatué**
 
-Con esos dos toques se actualizan solos los ingresos, el historial del cliente, los sellos,
-los recordatorios, los mensajes de cuidado y reseña, y la reactivación.
+Con esos dos toques se actualizan solos los ingresos, el historial del cliente y los sellos.
+
+**El tatuador cotiza y responde como siempre.** La IA solo lee el chat para anotar; nunca escribe
+por él. TUTATU le escribe al cliente solo en los momentos que el tatuador elige en Perfil →
+Mensajes automáticos: el día antes de la cita, los cuidados después del tatuaje, un recordatorio
+al mes ("¿se viene el próximo?"), un cupo que se liberó por una cancelación, y los descuentos que él
+mande. Solo a clientes que dieron permiso.
 Un "te transferí" en el chat **nunca** marca algo como pagado: sólo crea un aviso para confirmar.
 
 El cliente no descarga nada: escanea el QR o abre el link de la bio, guarda al tatuador

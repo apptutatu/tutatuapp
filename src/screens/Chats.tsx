@@ -17,8 +17,8 @@ export default function Chats() {
       <Top />
       <h1>Chats</h1>
       <div className="card" style={{ marginTop: 14, background: '#0B3B2E', color: '#E9FBEF' }}>
-        <div className="row">{I.wa}<b>Tus chats siguen en WhatsApp</b></div>
-        <p className="small" style={{ opacity: .8 }}>Con WhatsApp Business conectado, TUTATU lee las conversaciones y anota cotizaciones, fechas y abonos. Tú respondes desde WhatsApp como siempre.</p>
+        <div className="row">{I.wa}<b>Tú cotizas y respondes, como siempre</b></div>
+        <p className="small" style={{ opacity: .8 }}>Tus chats siguen en WhatsApp Business. La IA solo lee las conversaciones para anotar cotizaciones, fechas y abonos. Nunca escribe ni responde por ti.</p>
       </div>
       <button className="btn li full" style={{ marginTop: 12 }} onClick={() => setPaste(true)}>{I.plus} Pegar un chat de WhatsApp</button>
 
