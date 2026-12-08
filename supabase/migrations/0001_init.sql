@@ -20,7 +20,7 @@ create table public.artists (
   stamps_for_reward int not null default 5,
   reward_text text not null default '20% en tu próximo tatuaje',
   -- Momentos en que se le escribe al cliente. Los elige el tatuador. La IA nunca conversa por él.
-  auto jsonb not null default '{"cupo":true,"avisos":[
+  auto jsonb not null default '{"cupo":true,"cupoWa":false,"avisos":[
     {"id":"a1","nombre":"Primera hora","momento":"despues_tatuaje","cantidad":1,"unidad":"horas","on":true,"texto":"¡Listo tu tatuaje! 🖤 Aún no te apliques crema: espera 3 horas y lávalo con jabón neutro."},
     {"id":"a2","nombre":"Cuidados","momento":"despues_tatuaje","cantidad":1,"unidad":"dias","on":true,"texto":"¿Cómo amaneció tu tatuaje? Crema delgadita 2 o 3 veces al día y nada de sol ni piscina por 2 semanas."},
     {"id":"a3","nombre":"Próximo tatuaje","momento":"despues_tatuaje","cantidad":1,"unidad":"meses","on":true,"texto":"Ya pasó un mes desde tu tatuaje. ¿Se viene el próximo? Tienes prioridad en mi agenda 👀"},
@@ -102,7 +102,7 @@ create table public.reminders (
   client_id uuid not null references public.clients(id) on delete cascade,
   booking_id uuid references public.bookings(id) on delete cascade,
   kind text not null,
-  channel text not null default 'ambos' check (channel in ('whatsapp','wallet','push','ambos')),
+  channel text not null default 'wallet' check (channel in ('whatsapp','wallet','push','ambos')),
   send_at timestamptz not null,
   aviso_id text,
   text text not null,
@@ -178,7 +178,8 @@ begin
       days => case when av->>'unidad' = 'dias' then n else 0 end,
       months => case when av->>'unidad' = 'meses' then n else 0 end);
     continue when momento = 'antes_cita' and t < now();
-    perform _schedule(a, c, b, 'aviso', 'ambos', t, av->>'texto', av->>'id');
+    -- Siempre por la tarjeta (gratis); también por WhatsApp solo si el tatuador lo activó en ese aviso
+    perform _schedule(a, c, b, 'aviso', case when coalesce((av->>'wa')::boolean, false) then 'ambos' else 'wallet' end, t, av->>'texto', av->>'id');
   end loop;
 end $$;
 
@@ -243,7 +244,7 @@ begin
   select auto into cfg from artists where id = a;
   if coalesce((cfg->>'cupo')::boolean, true) and b.date is not null and b.date >= current_date then
     insert into reminders(artist_id, client_id, kind, channel, send_at, text)
-    select a, c.id, 'cupo', 'ambos', now(),
+    select a, c.id, 'cupo', case when coalesce((cfg->>'cupoWa')::boolean, false) then 'ambos' else 'wallet' end, now(),
       'Se liberó un cupo el ' || to_char(b.date, 'DD/MM') || coalesce(' a las ' || b.hour, '') || '. ¿Lo quieres? Escríbeme 🖤'
     from clients c where c.artist_id = a and c.consent_promos and c.id <> b.client_id;
     get diagnostics n = row_count;

@@ -84,3 +84,12 @@ Desde octubre de 2026 las plantillas de utilidad se cobran aunque haya una conve
 - Meta · Pricing: https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing
 - SleekFlow · tarifas por país desde el 1 de octubre de 2026: https://help.sleekflow.io/en_US/pricing
 - Twilio · Tech Provider integration guide: https://www.twilio.com/docs/whatsapp/isv/tech-provider-program/integration-guide
+
+## Tarjeta primero, WhatsApp opcional (diciembre 2026)
+
+- Todos los avisos salen siempre como notificación de la tarjeta del cliente (Apple/Google Wallet), sin costo para el tatuador.
+- WhatsApp es opcional en cada aviso (y en "cupo liberado" y en cada campaña). La app le muestra al tatuador cuánto le costaría al mes.
+- Quién paga: como TUTATU es Tech Provider, Meta no le permite pagar por los tatuadores. Cada tatuador agrega su propia tarjeta en WhatsApp Manager y Meta le cobra directo. No se cobra en su plan de celular.
+- Desde el 1 de octubre de 2026 Meta cobra cada plantilla, también las de utilidad enviadas dentro de la ventana de 24 h. Por eso todo aviso por WhatsApp tiene costo (≈$22 utilidad, ≈$97 promoción).
+- Cada texto que se envíe por WhatsApp fuera de una conversación abierta tiene que ser una plantilla aprobada por Meta, y Meta puede reclasificar un aviso de utilidad como promoción.
+- Pendiente: la tarjeta Wallet real (pases firmados de Apple, que requieren la cuenta de desarrollador de Apple de 99 USD al año, y Google Wallet API, que es gratis).

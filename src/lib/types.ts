@@ -19,7 +19,8 @@ export interface Artist {
 }
 
 /**
- * Avisos que recibe el cliente (por Wallet y WhatsApp, solo si dio permiso).
+ * Avisos que recibe el cliente, solo si dio permiso. Siempre como notificación de su tarjeta (Wallet, gratis);
+ * por WhatsApp solo si el tatuador lo activa en ese aviso (lo cobra Meta a la tarjeta del tatuador).
  * Los escribe el propio tatuador y elige cuándo salen. La IA nunca conversa por él.
  */
 export type Momento = 'despues_tatuaje' | 'antes_cita'
@@ -32,10 +33,12 @@ export interface Aviso {
   cantidad: number
   unidad: Unidad
   on: boolean
+  wa?: boolean // también por WhatsApp (tiene costo)
 }
 export interface AutoMessages {
   avisos: Aviso[]
   cupo: boolean // si se cancela una cita futura, avisar el cupo libre a quienes aceptaron avisos
+  cupoWa?: boolean // el aviso de cupo también por WhatsApp
 }
 export const AUTO_DEFAULT: AutoMessages = {
   avisos: [
@@ -49,6 +52,7 @@ export const AUTO_DEFAULT: AutoMessages = {
       texto: 'Mañana es tu sesión. Llega descansado, comido e hidratado ✨' },
   ],
   cupo: true,
+  cupoWa: false,
 }
 
 export type Segment = 'nuevo' | 'activo' | 'frecuente' | 'dormido' | 'vip'

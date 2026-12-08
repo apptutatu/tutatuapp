@@ -18,8 +18,14 @@ Deno.serve(async (req) => {
     const c = r.clients as any, a = r.artists as any
     const allowed = ['reactivacion', 'cupo'].includes(r.kind) ? c?.consent_promos : c?.consent_reminders
     if (!allowed || !c?.phone) { await admin.from('reminders').update({ status: 'cancelado' }).eq('id', r.id); skipped++; continue }
+    // La tarjeta (Wallet) es el canal de siempre y es gratis. WhatsApp solo si el tatuador lo activó (canal 'ambos' o 'whatsapp').
+    // TODO Wallet: actualizar el pase del cliente para que le llegue la notificación (ver docs/PASOS.md).
+    const porWhatsApp = r.channel === 'ambos' || r.channel === 'whatsapp'
     let ok = false
-    if (TOKEN && a?.wa_phone_number_id) {
+    if (!porWhatsApp) {
+      console.log('[tarjeta] para', c.phone, ':', r.text)
+      ok = true
+    } else if (TOKEN && a?.wa_phone_number_id) {
       const res = await fetch(`https://graph.facebook.com/v23.0/${a.wa_phone_number_id}/messages`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },

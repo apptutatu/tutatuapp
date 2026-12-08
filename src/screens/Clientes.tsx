@@ -6,6 +6,7 @@ import { Sheet } from '../components/Sheet'
 import { I } from '../components/Icons'
 import { BookingSheet, StatusPill } from '../components/BookingSheets'
 import { campaignEligible, CAMPAIGN_MIN_DAYS, segmentOf } from '../lib/engine'
+import { WA_PROMO } from '../lib/costos'
 import { clp, initials, prettyDate, waLink, whenText, todayISO } from '../lib/format'
 import type { Booking, Segment } from '../lib/types'
 
@@ -57,16 +58,18 @@ function CampaignSheet({ seg, onClose }: { seg: Segment | 'todos'; onClose: () =
   const [text, setText] = useState(seg === 'dormido' ? '¡Hace rato no te vemos! Este mes tienes 15% en tu próximo tatuaje 🖤' : 'Abrí agenda para el próximo mes. ¿Te guardo un espacio? ✨')
   const [fecha, setFecha] = useState(todayISO())
   const [hora, setHora] = useState('12:00')
+  const [wa, setWa] = useState(false)
   const ok = campaignEligible(db!, seg)
   const total = db!.clients.filter((c) => seg === 'todos' || segmentOf(c) === seg).length
   return (
     <Sheet onClose={onClose} label="Enviar aviso">
       <h2>Enviar aviso</h2>
-      <p className="mute small">Un descuento, agenda nueva o un flash: lo escribes tú. Llega por su tarjeta y por WhatsApp solo a quienes aceptaron avisos y no recibieron otro en los últimos {CAMPAIGN_MIN_DAYS} días.</p>
-      <div className="card li"><span className="big">{ok.length} de {total}</span><span className="small mute">la recibirán en su Wallet</span></div>
+      <p className="mute small">Un descuento, agenda nueva o un flash: lo escribes tú. Les llega como notificación de su tarjeta (gratis) solo a quienes aceptaron avisos y no recibieron otro en los últimos {CAMPAIGN_MIN_DAYS} días.</p>
+      <div className="card li"><span className="big">{ok.length} de {total}</span><span className="small mute">lo recibirán en su tarjeta · $0</span></div>
       <label>Mensaje<textarea value={text} maxLength={160} onChange={(e) => setText(e.target.value)} style={{ minHeight: 90 }} /></label>
       <div className="kpis"><label>Día<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label><label>Hora<input type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></label></div>
-      <button className="btn or full" disabled={!ok.length || !text.trim() || !fecha} onClick={async () => { await run((s) => s.scheduleCampaign(ok.map((c) => c.id), text.trim(), new Date(`${fecha}T${hora}:00`).toISOString()), `Aviso programado para ${ok.length}`); onClose() }}>Enviar</button>
+      <label className="row" style={{ color: 'var(--bone)', fontWeight: 600, alignItems: 'flex-start' }}><input type="checkbox" style={{ width: 22, flex: 'none' }} checked={wa} onChange={(e) => setWa(e.target.checked)} /><span>También por WhatsApp<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>≈{clp(WA_PROMO)} por persona, ≈{clp(WA_PROMO * ok.length)} en total. Lo cobra Meta a la tarjeta de tu WhatsApp Business.</span></span></label>
+      <button className="btn or full" disabled={!ok.length || !text.trim() || !fecha} onClick={async () => { await run((s) => s.scheduleCampaign(ok.map((c) => c.id), text.trim(), new Date(`${fecha}T${hora}:00`).toISOString(), wa), `Aviso programado para ${ok.length}`); onClose() }}>Enviar</button>
     </Sheet>
   )
 }

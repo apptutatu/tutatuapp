@@ -56,7 +56,7 @@ export function applyExtraction(db: DB, clientId: string, ex: Extraction): Booki
 
 export const autoOf = (db: DB): typeof AUTO_DEFAULT => {
   const a = db.artist.auto as Partial<typeof AUTO_DEFAULT> | undefined
-  return { avisos: Array.isArray(a?.avisos) ? a!.avisos : AUTO_DEFAULT.avisos, cupo: a?.cupo ?? AUTO_DEFAULT.cupo }
+  return { avisos: Array.isArray(a?.avisos) ? a!.avisos : AUTO_DEFAULT.avisos, cupo: a?.cupo ?? AUTO_DEFAULT.cupo, cupoWa: a?.cupoWa ?? false }
 }
 const citaISO = (date: string, hour?: string) => `${date}T${hour ?? '12:00'}:00`
 
@@ -67,7 +67,7 @@ function scheduleAvisos(db: DB, momento: 'despues_tatuaje' | 'antes_cita', clien
     const n = momento === 'antes_cita' ? -av.cantidad : av.cantidad
     const sendAt = addTime(base, n, av.unidad)
     if (momento === 'antes_cita' && new Date(sendAt) < new Date()) continue
-    schedule(db, { clientId, bookingId, kind: 'aviso', channel: 'ambos', sendAt, text: av.texto, avisoId: av.id })
+    schedule(db, { clientId, bookingId, kind: 'aviso', channel: av.wa ? 'ambos' : 'wallet', sendAt, text: av.texto, avisoId: av.id })
   }
 }
 
@@ -125,11 +125,12 @@ export function cancelBooking(db: DB, bookingId: string, refund = 0) {
   db.reminders.forEach((r) => { if (r.bookingId === bookingId && r.status === 'programado') r.status = 'cancelado' })
   // Cupo liberado: avisar a quienes aceptaron promociones (si el tatuador lo tiene activado y la cita era futura)
   let avisados = 0
-  if (autoOf(db).cupo && b.date && b.date >= todayISO()) {
+  const auto = autoOf(db)
+  if (auto.cupo && b.date && b.date >= todayISO()) {
     const when = `${b.date.split('-').reverse().slice(0, 2).join('/')}${b.hour ? ` a las ${b.hour}` : ''}`
     for (const c of db.clients) {
       if (c.id === b.clientId || !c.consentPromos) continue
-      db.reminders.push({ id: uid(), clientId: c.id, kind: 'cupo', channel: 'ambos', sendAt: new Date().toISOString(), text: `Se liberó un cupo el ${when}. ¿Lo quieres? Escríbeme 🖤`, status: 'programado' })
+      db.reminders.push({ id: uid(), clientId: c.id, kind: 'cupo', channel: auto.cupoWa ? 'ambos' : 'wallet', sendAt: new Date().toISOString(), text: `Se liberó un cupo el ${when}. ¿Lo quieres? Escríbeme 🖤`, status: 'programado' })
       avisados++
     }
     if (avisados) db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `Avisamos el cupo libre a ${avisados} clientes`, body: 'Les llega a quienes aceptaron recibir avisos. Las respuestas te llegan a tu WhatsApp.' })
@@ -175,9 +176,9 @@ export function campaignEligible(db: DB, segment: Segment | 'todos', today = tod
     return !db.reminders.some((r) => r.clientId === c.id && r.kind === 'reactivacion' && r.status !== 'cancelado' && dayOf(r.sendAt) >= limit)
   })
 }
-export function scheduleCampaign(db: DB, clientIds: string[], text: string, sendAt = new Date().toISOString()) {
+export function scheduleCampaign(db: DB, clientIds: string[], text: string, sendAt = new Date().toISOString(), wa = false) {
   for (const id of clientIds) {
-    db.reminders.push({ id: uid(), clientId: id, kind: 'reactivacion', channel: 'ambos', sendAt, text, status: 'programado' })
+    db.reminders.push({ id: uid(), clientId: id, kind: 'reactivacion', channel: wa ? 'ambos' : 'wallet', sendAt, text, status: 'programado' })
   }
 }
 

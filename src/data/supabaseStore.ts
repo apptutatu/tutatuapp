@@ -119,10 +119,10 @@ export const supabaseStore: Store = {
   async cancelBooking(id, refund) { ok(await sb().rpc('cancel_booking', { p_booking: id, p_refund: refund })); return load() },
   async rescheduleBooking(id, date, hour) { ok(await sb().rpc('reschedule_booking', { p_booking: id, p_date: date, p_hour: hour ?? null })); return load() },
   async markNoShow(id) { ok(await sb().from('bookings').update({ status: 'no_asistio' }).eq('id', id)); return load() },
-  async scheduleCampaign(ids, text, sendAt) {
+  async scheduleCampaign(ids, text, sendAt, wa) {
     const art = ok(await sb().from('artists').select('id').single()) as any
     const when = sendAt ?? new Date().toISOString()
-    if (ids.length) ok(await sb().from('reminders').insert(ids.map((id) => ({ artist_id: art.id, client_id: id, kind: 'reactivacion', channel: 'ambos', send_at: when, text }))))
+    if (ids.length) ok(await sb().from('reminders').insert(ids.map((id) => ({ artist_id: art.id, client_id: id, kind: 'reactivacion', channel: wa ? 'ambos' : 'wallet', send_at: when, text }))))
     return load()
   },
   async updateClient(id, p) { ok(await sb().from('clients').update(p).eq('id', id)); return load() },

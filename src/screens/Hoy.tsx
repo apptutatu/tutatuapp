@@ -92,7 +92,7 @@ export default function Hoy() {
         {autos.length === 0 ? <p className="mute small">Cuando confirmes abonos y sesiones, aquí verás lo que TUTATU envió solo.</p> :
           autos.map((r) => (
             <div key={r.id} className="row" style={{ alignItems: 'flex-start' }}>
-              <span className="pill li">{r.channel === 'ambos' ? 'Wallet + WhatsApp' : r.channel === 'wallet' ? 'Wallet' : 'WhatsApp'}</span>
+              <span className="pill li">{r.channel === 'ambos' ? 'Tarjeta + WhatsApp' : r.channel === 'wallet' ? 'Tarjeta' : 'WhatsApp'}</span>
               <span className="small"><b>{name(r.clientId)}:</b> {r.text} <span className="mute">· {whenText(r.sendAt)}</span></span>
             </div>
           ))}
