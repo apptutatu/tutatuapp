@@ -54,7 +54,7 @@ async function load(): Promise<DB> {
     })),
     bookings: bookings.map(toBooking),
     payments: payments.map((p) => ({ id: p.id, bookingId: p.booking_id, clientId: p.client_id, kind: p.kind, amount: p.amount, method: p.method, confirmedAt: p.confirmed_at })),
-    reminders: reminders.map((r) => ({ id: r.id, clientId: r.client_id, bookingId: r.booking_id ?? undefined, kind: r.kind, sendAt: r.send_at, text: r.text, status: r.status, channel: r.channel })),
+    reminders: reminders.map((r) => ({ id: r.id, clientId: r.client_id, bookingId: r.booking_id ?? undefined, kind: r.kind, sendAt: r.send_at, avisoId: r.aviso_id ?? undefined, text: r.text, status: r.status, channel: r.channel })),
     notices: notices.map((n): Notice => ({ id: n.id, at: n.at, title: n.title, body: n.body, action: n.action ?? undefined, done: n.done })),
   }
 }
@@ -119,10 +119,10 @@ export const supabaseStore: Store = {
   async cancelBooking(id, refund) { ok(await sb().rpc('cancel_booking', { p_booking: id, p_refund: refund })); return load() },
   async rescheduleBooking(id, date, hour) { ok(await sb().rpc('reschedule_booking', { p_booking: id, p_date: date, p_hour: hour ?? null })); return load() },
   async markNoShow(id) { ok(await sb().from('bookings').update({ status: 'no_asistio' }).eq('id', id)); return load() },
-  async scheduleCampaign(ids, text) {
+  async scheduleCampaign(ids, text, sendAt) {
     const art = ok(await sb().from('artists').select('id').single()) as any
-    const today = new Date().toISOString().slice(0, 10)
-    if (ids.length) ok(await sb().from('reminders').insert(ids.map((id) => ({ artist_id: art.id, client_id: id, kind: 'reactivacion', channel: 'wallet', send_at: today, text }))))
+    const when = sendAt ?? new Date().toISOString()
+    if (ids.length) ok(await sb().from('reminders').insert(ids.map((id) => ({ artist_id: art.id, client_id: id, kind: 'reactivacion', channel: 'ambos', send_at: when, text }))))
     return load()
   },
   async updateClient(id, p) { ok(await sb().from('clients').update(p).eq('id', id)); return load() },

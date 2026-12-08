@@ -5,7 +5,7 @@ import { Top } from '../components/Top'
 import { ConfirmSheet, BookingSheet, StatusPill } from '../components/BookingSheets'
 import { Ad } from '../components/Ad'
 import { summary, balanceOf } from '../lib/engine'
-import { addDays, clp, prettyDate, timeAgo, todayISO } from '../lib/format'
+import { addDays, clp, dayOf, timeAgo, todayISO, whenText } from '../lib/format'
 import type { Booking, Notice } from '../lib/types'
 
 export default function Hoy() {
@@ -20,7 +20,7 @@ export default function Hoy() {
   const sm = summary(db, from, to)
   const todays = db.bookings.filter((b) => b.date === t && b.status === 'agendado').sort((a, b) => (a.hour ?? '').localeCompare(b.hour ?? ''))
   const name = (id: string) => db.clients.find((c) => c.id === id)?.name ?? 'Cliente'
-  const autos = db.reminders.filter((r) => r.status === 'enviado' || (r.status === 'programado' && r.sendAt <= t)).slice(-4).reverse()
+  const autos = db.reminders.filter((r) => r.status === 'enviado' || (r.status === 'programado' && dayOf(r.sendAt) <= t)).slice(-4).reverse()
 
   const act = (n: Notice) => {
     if (!n.action) return
@@ -65,6 +65,10 @@ export default function Hoy() {
         <div className="card"><span className="small mute">Esperando abono</span><span className="big">{sm.pendingDeposits.length}</span></div>
       </div>
 
+      <Link to="/anio" className="card tap li" style={{ textDecoration: 'none', marginTop: 12 }}>
+        <b>Tu año en números →</b><span className="small mute">Agenda, ingresos por mes y clientes que volvieron.</span>
+      </Link>
+
       <div className="sec">Hoy tatúas</div>
       {todays.length === 0 ? <div className="card line empty">Nada agendado para hoy.</div> : (
         <div className="stack">
@@ -83,13 +87,13 @@ export default function Hoy() {
 
       <Ad slot="hoy-1" />
 
-      <div className="sec">Mientras no abrías la app</div>
+      <div className="sec">Avisos que salieron solos</div>
       <div className="card">
         {autos.length === 0 ? <p className="mute small">Cuando confirmes abonos y sesiones, aquí verás lo que TUTATU envió solo.</p> :
           autos.map((r) => (
             <div key={r.id} className="row" style={{ alignItems: 'flex-start' }}>
-              <span className="pill li">{r.channel === 'wallet' ? 'Wallet' : 'WhatsApp'}</span>
-              <span className="small"><b>{name(r.clientId)}:</b> {r.text} <span className="mute">· {prettyDate(r.sendAt)}</span></span>
+              <span className="pill li">{r.channel === 'ambos' ? 'Wallet + WhatsApp' : r.channel === 'wallet' ? 'Wallet' : 'WhatsApp'}</span>
+              <span className="small"><b>{name(r.clientId)}:</b> {r.text} <span className="mute">· {whenText(r.sendAt)}</span></span>
             </div>
           ))}
       </div>

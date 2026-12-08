@@ -29,3 +29,18 @@ export const initials = (name: string) =>
 /** Link de WhatsApp con texto prellenado. */
 export const waLink = (phone: string, text?: string) =>
   `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+/** Suma horas, días o meses a una fecha u hora ISO y devuelve ISO completo. */
+export const addTime = (iso: string, n: number, unidad: 'horas' | 'dias' | 'meses') => {
+  const d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso)
+  if (unidad === 'horas') d.setHours(d.getHours() + n)
+  if (unidad === 'dias') d.setDate(d.getDate() + n)
+  if (unidad === 'meses') d.setMonth(d.getMonth() + n)
+  return d.toISOString()
+}
+/** Fecha local (yyyy-mm-dd) de un ISO. */
+export const dayOf = (iso: string) => (iso.length <= 10 ? iso : todayISO(new Date(iso)))
+export const whenText = (iso: string) => {
+  if (iso.length <= 10) return prettyDate(iso)
+  const d = new Date(iso)
+  return `${prettyDate(todayISO(d))} ${d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}`
+}

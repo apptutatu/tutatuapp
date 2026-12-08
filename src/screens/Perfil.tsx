@@ -44,7 +44,7 @@ export default function Perfil() {
         </div>
       </div>
 
-      <div className="sec">Mensajes automáticos</div>
+      <div className="sec">Tus avisos para clientes</div>
       <AutoMessagesSettings />
 
       <div className="sec">Datos</div>

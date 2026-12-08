@@ -1,7 +1,7 @@
 // Reglas de negocio de TUTATU, puras (sin red). Las usa el modo demo y
 // replican lo que hace la base de datos real (supabase/migrations/0001_init.sql).
 import { AUTO_DEFAULT, type Booking, type Client, type DB, type Extraction, type Payment, type Reminder, type Segment } from './types'
-import { addDays, clp, todayISO, uid } from './format'
+import { addDays, addTime, clp, dayOf, todayISO, uid } from './format'
 import { finalPrice } from './extract'
 
 export function segmentOf(c: Client, today = todayISO()): Segment {
@@ -54,7 +54,22 @@ export function applyExtraction(db: DB, clientId: string, ex: Extraction): Booki
   return b
 }
 
-export const autoOf = (db: DB) => ({ ...AUTO_DEFAULT, ...(db.artist.auto ?? {}) })
+export const autoOf = (db: DB): typeof AUTO_DEFAULT => {
+  const a = db.artist.auto as Partial<typeof AUTO_DEFAULT> | undefined
+  return { avisos: Array.isArray(a?.avisos) ? a!.avisos : AUTO_DEFAULT.avisos, cupo: a?.cupo ?? AUTO_DEFAULT.cupo }
+}
+const citaISO = (date: string, hour?: string) => `${date}T${hour ?? '12:00'}:00`
+
+/** Programa los avisos del tatuador para un momento (después del tatuaje o antes de la cita). */
+function scheduleAvisos(db: DB, momento: 'despues_tatuaje' | 'antes_cita', clientId: string, bookingId: string, base: string) {
+  for (const av of autoOf(db).avisos) {
+    if (!av.on || av.momento !== momento || !av.texto.trim()) continue
+    const n = momento === 'antes_cita' ? -av.cantidad : av.cantidad
+    const sendAt = addTime(base, n, av.unidad)
+    if (momento === 'antes_cita' && new Date(sendAt) < new Date()) continue
+    schedule(db, { clientId, bookingId, kind: 'aviso', channel: 'ambos', sendAt, text: av.texto, avisoId: av.id })
+  }
+}
 
 function schedule(db: DB, r: Omit<Reminder, 'id' | 'status'>) {
   const c = db.clients.find((x) => x.id === r.clientId)
@@ -71,7 +86,8 @@ export function confirmDeposit(db: DB, bookingId: string, amount: number, method
   b.deposit = amount
   if (b.date) {
     const when = b.hour ? ` a las ${b.hour}` : ''
-    if (autoOf(db).citaDiaAntes) schedule(db, { clientId: b.clientId, bookingId, kind: 'recordatorio_cita', channel: 'wallet', sendAt: addDays(b.date, -1), text: `Mañana es tu sesión${when}. Llega descansado, comido e hidratado ✨` })
+    void when
+    scheduleAvisos(db, 'antes_cita', b.clientId, bookingId, citaISO(b.date, b.hour))
   }
   resolveNotices(db, bookingId, 'confirmar_abono')
 }
@@ -91,10 +107,9 @@ export function confirmSessionPaid(db: DB, bookingId: string, amount: number, me
   c.stamps += 1
   const reward = c.stamps >= db.artist.stampsForReward
   schedule(db, { clientId: c.id, bookingId, kind: 'sello', channel: 'wallet', sendAt: day, text: reward ? `¡Completaste tu tarjeta! Ganaste: ${db.artist.rewardText} 🎉` : `Sumaste un sello (${c.stamps}/${db.artist.stampsForReward}) 🖤` })
-  const a = autoOf(db)
-  if (a.cuidados.on) schedule(db, { clientId: c.id, bookingId, kind: 'cuidados', channel: 'whatsapp', sendAt: addDays(day, a.cuidados.dias), text: a.cuidados.texto })
-  if (a.resena.on) schedule(db, { clientId: c.id, bookingId, kind: 'resena', channel: 'whatsapp', sendAt: addDays(day, a.resena.dias), text: '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐' })
-  if (a.proximo.on) schedule(db, { clientId: c.id, bookingId, kind: 'reactivacion', channel: 'wallet', sendAt: addDays(day, a.proximo.dias), text: a.proximo.texto })
+  // Base: el momento en que el tatuador confirma (justo al terminar). Si confirma otro día, se usa la fecha de la sesión.
+  const base = day === todayISO() ? new Date().toISOString() : citaISO(day, b.hour)
+  scheduleAvisos(db, 'despues_tatuaje', c.id, bookingId, base)
   resolveNotices(db, bookingId, 'confirmar_pago')
   resolveNotices(db, bookingId, 'confirmar_abono')
   return { reward }
@@ -114,7 +129,7 @@ export function cancelBooking(db: DB, bookingId: string, refund = 0) {
     const when = `${b.date.split('-').reverse().slice(0, 2).join('/')}${b.hour ? ` a las ${b.hour}` : ''}`
     for (const c of db.clients) {
       if (c.id === b.clientId || !c.consentPromos) continue
-      db.reminders.push({ id: uid(), clientId: c.id, kind: 'cupo', channel: 'wallet', sendAt: todayISO(), text: `Se liberó un cupo el ${when}. ¿Lo quieres? Escríbeme 🖤`, status: 'programado' })
+      db.reminders.push({ id: uid(), clientId: c.id, kind: 'cupo', channel: 'ambos', sendAt: new Date().toISOString(), text: `Se liberó un cupo el ${when}. ¿Lo quieres? Escríbeme 🖤`, status: 'programado' })
       avisados++
     }
     if (avisados) db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `Avisamos el cupo libre a ${avisados} clientes`, body: 'Les llega a quienes aceptaron recibir avisos. Las respuestas te llegan a tu WhatsApp.' })
@@ -125,11 +140,10 @@ export function rescheduleBooking(db: DB, bookingId: string, date: string, hour?
   const b = db.bookings.find((x) => x.id === bookingId)
   if (!b) return
   if (b.status === 'realizado') throw new Error('Esta sesión ya se realizó')
-  db.reminders.forEach((r) => { if (r.bookingId === bookingId && r.kind === 'recordatorio_cita' && r.status === 'programado') r.status = 'cancelado' })
+  const antes = new Set(autoOf(db).avisos.filter((a) => a.momento === 'antes_cita').map((a) => a.id))
+  db.reminders.forEach((r) => { if (r.bookingId === bookingId && r.status === 'programado' && (r.kind === 'recordatorio_cita' || (r.avisoId && antes.has(r.avisoId)))) r.status = 'cancelado' })
   b.date = date; if (hour) b.hour = hour
-  if (b.status === 'agendado') {
-    schedule(db, { clientId: b.clientId, bookingId, kind: 'recordatorio_cita', channel: 'wallet', sendAt: addDays(date, -1), text: `Mañana es tu sesión${hour ? ` a las ${hour}` : ''} ✨` })
-  }
+  if (b.status === 'agendado') scheduleAvisos(db, 'antes_cita', b.clientId, bookingId, citaISO(date, b.hour))
 }
 export function markNoShow(db: DB, bookingId: string) {
   const b = db.bookings.find((x) => x.id === bookingId)
@@ -158,11 +172,28 @@ export function campaignEligible(db: DB, segment: Segment | 'todos', today = tod
   return db.clients.filter((c) => {
     if (!c.consentPromos) return false
     if (segment !== 'todos' && segmentOf(c, today) !== segment) return false
-    return !db.reminders.some((r) => r.clientId === c.id && r.kind === 'reactivacion' && r.status !== 'cancelado' && r.sendAt >= limit)
+    return !db.reminders.some((r) => r.clientId === c.id && r.kind === 'reactivacion' && r.status !== 'cancelado' && dayOf(r.sendAt) >= limit)
   })
 }
-export function scheduleCampaign(db: DB, clientIds: string[], text: string, sendAt = todayISO()) {
+export function scheduleCampaign(db: DB, clientIds: string[], text: string, sendAt = new Date().toISOString()) {
   for (const id of clientIds) {
-    db.reminders.push({ id: uid(), clientId: id, kind: 'reactivacion', channel: 'wallet', sendAt, text, status: 'programado' })
+    db.reminders.push({ id: uid(), clientId: id, kind: 'reactivacion', channel: 'ambos', sendAt, text, status: 'programado' })
   }
+}
+
+/** Números del año: ingresos por mes, sesiones, ticket promedio y clientes que volvieron. */
+export function yearStats(db: DB, year = new Date().getFullYear()) {
+  const months = Array.from({ length: 12 }, () => ({ income: 0, sessions: 0 }))
+  for (const p of db.payments) {
+    const d = new Date(p.confirmedAt)
+    if (d.getFullYear() === year) months[d.getMonth()].income += p.amount
+  }
+  const done = db.bookings.filter((b) => b.status === 'realizado' && b.date?.startsWith(String(year)))
+  for (const b of done) months[Number(b.date!.slice(5, 7)) - 1].sessions++
+  const income = months.reduce((s, m) => s + m.income, 0)
+  const byClient = new Map<string, number>()
+  for (const b of done) byClient.set(b.clientId, (byClient.get(b.clientId) ?? 0) + 1)
+  const returning = [...byClient.values()].filter((n) => n >= 2).length + db.clients.filter((c) => c.sessions >= 2 && !byClient.has(c.id)).length
+  const upcoming = db.bookings.filter((b) => b.status === 'agendado' && b.date && b.date >= todayISO()).length
+  return { year, months, income, sessions: done.length, avg: done.length ? Math.round(income / done.length) : 0, returning, clients: db.clients.length, upcoming }
 }

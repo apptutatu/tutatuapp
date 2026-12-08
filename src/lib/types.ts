@@ -18,19 +18,36 @@ export interface Artist {
   auto: AutoMessages // cuándo se mandan mensajes automáticos (los elige el tatuador)
 }
 
-/** Momentos en que TUTATU le escribe al cliente. Los elige el tatuador; la IA nunca conversa por él. */
+/**
+ * Avisos que recibe el cliente (por Wallet y WhatsApp, solo si dio permiso).
+ * Los escribe el propio tatuador y elige cuándo salen. La IA nunca conversa por él.
+ */
+export type Momento = 'despues_tatuaje' | 'antes_cita'
+export type Unidad = 'horas' | 'dias' | 'meses'
+export interface Aviso {
+  id: string
+  nombre: string
+  texto: string
+  momento: Momento
+  cantidad: number
+  unidad: Unidad
+  on: boolean
+}
 export interface AutoMessages {
-  citaDiaAntes: boolean // recordatorio el día antes de la cita
-  cuidados: { on: boolean; dias: number; texto: string } // después del tatuaje
-  proximo: { on: boolean; dias: number; texto: string } // "ya pasó un mes, ¿se viene el próximo?"
-  resena: { on: boolean; dias: number }
-  cupo: boolean // si se cancela una cita, avisar el cupo libre a quienes aceptaron promociones
+  avisos: Aviso[]
+  cupo: boolean // si se cancela una cita futura, avisar el cupo libre a quienes aceptaron avisos
 }
 export const AUTO_DEFAULT: AutoMessages = {
-  citaDiaAntes: true,
-  cuidados: { on: true, dias: 1, texto: 'Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas.' },
-  proximo: { on: true, dias: 30, texto: 'Ya pasó un mes desde tu último tatuaje. ¿Se viene el próximo? Tienes prioridad en la agenda 👀' },
-  resena: { on: false, dias: 7 },
+  avisos: [
+    { id: 'a1', nombre: 'Primera hora', momento: 'despues_tatuaje', cantidad: 1, unidad: 'horas', on: true,
+      texto: '¡Listo tu tatuaje! 🖤 Aún no te apliques crema: espera 3 horas y lávalo con jabón neutro.' },
+    { id: 'a2', nombre: 'Cuidados', momento: 'despues_tatuaje', cantidad: 1, unidad: 'dias', on: true,
+      texto: '¿Cómo amaneció tu tatuaje? Crema delgadita 2 o 3 veces al día y nada de sol ni piscina por 2 semanas.' },
+    { id: 'a3', nombre: 'Próximo tatuaje', momento: 'despues_tatuaje', cantidad: 1, unidad: 'meses', on: true,
+      texto: 'Ya pasó un mes desde tu tatuaje. ¿Se viene el próximo? Tienes prioridad en mi agenda 👀' },
+    { id: 'a4', nombre: 'Día antes de la cita', momento: 'antes_cita', cantidad: 1, unidad: 'dias', on: true,
+      texto: 'Mañana es tu sesión. Llega descansado, comido e hidratado ✨' },
+  ],
   cupo: true,
 }
 
@@ -114,16 +131,17 @@ export interface Payment {
   confirmedAt: string // sólo existe si el tatuador lo confirmó
 }
 
-export type ReminderKind = 'recordatorio_cita' | 'cuidados' | 'resena' | 'reactivacion' | 'sello' | 'cumple' | 'cupo'
+export type ReminderKind = 'recordatorio_cita' | 'cuidados' | 'resena' | 'reactivacion' | 'sello' | 'cumple' | 'cupo' | 'aviso'
 export interface Reminder {
   id: string
   clientId: string
   bookingId?: string
   kind: ReminderKind
-  sendAt: string
+  sendAt: string // fecha y hora ISO
   text: string
   status: 'programado' | 'enviado' | 'cancelado'
-  channel: 'whatsapp' | 'wallet' | 'push'
+  channel: 'whatsapp' | 'wallet' | 'push' | 'ambos'
+  avisoId?: string
 }
 
 export interface Notice {

@@ -20,7 +20,11 @@ create table public.artists (
   stamps_for_reward int not null default 5,
   reward_text text not null default '20% en tu próximo tatuaje',
   -- Momentos en que se le escribe al cliente. Los elige el tatuador. La IA nunca conversa por él.
-  auto jsonb not null default '{"citaDiaAntes":true,"cuidados":{"on":true,"dias":1,"texto":"Recuerda: lava con jabón neutro, crema delgadita y nada de sol ni piscina por 2 semanas."},"proximo":{"on":true,"dias":30,"texto":"Ya pasó un mes desde tu último tatuaje. ¿Se viene el próximo? Tienes prioridad en la agenda 👀"},"resena":{"on":false,"dias":7},"cupo":true}',
+  auto jsonb not null default '{"cupo":true,"avisos":[
+    {"id":"a1","nombre":"Primera hora","momento":"despues_tatuaje","cantidad":1,"unidad":"horas","on":true,"texto":"¡Listo tu tatuaje! 🖤 Aún no te apliques crema: espera 3 horas y lávalo con jabón neutro."},
+    {"id":"a2","nombre":"Cuidados","momento":"despues_tatuaje","cantidad":1,"unidad":"dias","on":true,"texto":"¿Cómo amaneció tu tatuaje? Crema delgadita 2 o 3 veces al día y nada de sol ni piscina por 2 semanas."},
+    {"id":"a3","nombre":"Próximo tatuaje","momento":"despues_tatuaje","cantidad":1,"unidad":"meses","on":true,"texto":"Ya pasó un mes desde tu tatuaje. ¿Se viene el próximo? Tienes prioridad en mi agenda 👀"},
+    {"id":"a4","nombre":"Día antes de la cita","momento":"antes_cita","cantidad":1,"unidad":"dias","on":true,"texto":"Mañana es tu sesión. Llega descansado, comido e hidratado ✨"}]}',
   wa_phone_number_id text,           -- id del número en WhatsApp Cloud API (si lo conectó)
   created_at timestamptz not null default now()
 );
@@ -98,8 +102,9 @@ create table public.reminders (
   client_id uuid not null references public.clients(id) on delete cascade,
   booking_id uuid references public.bookings(id) on delete cascade,
   kind text not null,
-  channel text not null default 'whatsapp' check (channel in ('whatsapp','wallet','push')),
-  send_at date not null,
+  channel text not null default 'ambos' check (channel in ('whatsapp','wallet','push','ambos')),
+  send_at timestamptz not null,
+  aviso_id text,
   text text not null,
   status text not null default 'programado' check (status in ('programado','enviado','cancelado','error')),
   sent_at timestamptz
@@ -150,15 +155,36 @@ end $$;
 create policy "leer pagos" on public.payments for select using (artist_id = public.my_artist_id());
 
 -- ───────────── Reglas automáticas ─────────────
-create or replace function public._schedule(a uuid, c uuid, b uuid, k text, ch text, d date, txt text)
+create or replace function public._schedule(a uuid, c uuid, b uuid, k text, ch text, d timestamptz, txt text, av text default null)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   -- sin consentimiento del cliente no se programa nada
   if exists (select 1 from clients where id = c and consent_reminders) then
-    insert into reminders(artist_id, client_id, booking_id, kind, channel, send_at, text)
-    values (a, c, b, k, ch, d, txt);
+    insert into reminders(artist_id, client_id, booking_id, kind, channel, send_at, text, aviso_id)
+    values (a, c, b, k, ch, d, txt, av);
   end if;
 end $$;
+
+-- Programa los avisos que escribió el tatuador para un momento ('despues_tatuaje' o 'antes_cita').
+create or replace function public._schedule_avisos(a uuid, c uuid, b uuid, momento text, base timestamptz)
+returns void language plpgsql security definer set search_path = public as $$
+declare av jsonb; n int; t timestamptz;
+begin
+  for av in select jsonb_array_elements(coalesce((select auto->'avisos' from artists where id = a), '[]')) loop
+    continue when not coalesce((av->>'on')::boolean, false) or av->>'momento' <> momento or coalesce(trim(av->>'texto'), '') = '';
+    n := coalesce((av->>'cantidad')::int, 1) * case when momento = 'antes_cita' then -1 else 1 end;
+    t := base + make_interval(
+      hours => case when av->>'unidad' = 'horas' then n else 0 end,
+      days => case when av->>'unidad' = 'dias' then n else 0 end,
+      months => case when av->>'unidad' = 'meses' then n else 0 end);
+    continue when momento = 'antes_cita' and t < now();
+    perform _schedule(a, c, b, 'aviso', 'ambos', t, av->>'texto', av->>'id');
+  end loop;
+end $$;
+
+-- Fecha y hora de la cita en hora de Chile
+create or replace function public._cita_ts(d date, h text) returns timestamptz language sql immutable as
+$$ select ((d::text || ' ' || coalesce(nullif(h, ''), '12:00'))::timestamp at time zone 'America/Santiago') $$;
 
 -- Acción manual 1: confirmar abono
 create or replace function public.confirm_deposit(p_booking uuid, p_amount int, p_method text default 'transferencia')
@@ -170,10 +196,8 @@ begin
   if p_amount <= 0 then raise exception 'Monto inválido'; end if;
   insert into payments(artist_id, booking_id, client_id, kind, amount, method) values (a, b.id, b.client_id, 'abono', p_amount, p_method);
   update bookings set status = 'agendado', deposit = p_amount where id = b.id;
-  select auto into cfg from artists where id = a;
-  if b.date is not null and coalesce((cfg->>'citaDiaAntes')::boolean, true) then
-    w := coalesce(' a las ' || b.hour, '');
-    perform _schedule(a, b.client_id, b.id, 'recordatorio_cita', 'wallet', b.date - 1, 'Mañana es tu sesión' || w || '. Llega descansado, comido e hidratado ✨');
+  if b.date is not null then
+    perform _schedule_avisos(a, b.client_id, b.id, 'antes_cita', _cita_ts(b.date, b.hour));
   end if;
   update notices set done = true where artist_id = a and action->>'refId' = b.id::text and action->>'kind' = 'confirmar_abono';
 end $$;
@@ -194,17 +218,11 @@ begin
   update clients set sessions = sessions + 1, total_spent = total_spent + paid, last_visit = d, stamps = stamps + 1
     where id = b.client_id returning stamps into st;
   select stamps_for_reward, reward_text, auto into goal, rew, cfg from artists where id = a;
-  perform _schedule(a, b.client_id, b.id, 'sello', 'wallet', d,
+  perform _schedule(a, b.client_id, b.id, 'sello', 'wallet', now(),
     case when st >= goal then '¡Completaste tu tarjeta! Ganaste: ' || rew || ' 🎉' else 'Sumaste un sello (' || st || '/' || goal || ') 🖤' end);
-  if coalesce((cfg->'cuidados'->>'on')::boolean, true) then
-    perform _schedule(a, b.client_id, b.id, 'cuidados', 'whatsapp', d + coalesce((cfg->'cuidados'->>'dias')::int, 1), cfg->'cuidados'->>'texto');
-  end if;
-  if coalesce((cfg->'resena'->>'on')::boolean, false) then
-    perform _schedule(a, b.client_id, b.id, 'resena', 'whatsapp', d + coalesce((cfg->'resena'->>'dias')::int, 7), '¿Cómo va sanando? Si te gustó, una reseña nos ayuda muchísimo ⭐');
-  end if;
-  if coalesce((cfg->'proximo'->>'on')::boolean, true) then
-    perform _schedule(a, b.client_id, b.id, 'reactivacion', 'wallet', d + coalesce((cfg->'proximo'->>'dias')::int, 30), cfg->'proximo'->>'texto');
-  end if;
+  -- Avisos del tatuador: desde ahora si confirma el mismo día; si no, desde la hora de la cita
+  perform _schedule_avisos(a, b.client_id, b.id, 'despues_tatuaje',
+    case when d = (now() at time zone 'America/Santiago')::date then now() else _cita_ts(d, b.hour) end);
   update notices set done = true where artist_id = a and action->>'refId' = b.id::text;
   return st >= goal;
 end $$;
@@ -225,7 +243,7 @@ begin
   select auto into cfg from artists where id = a;
   if coalesce((cfg->>'cupo')::boolean, true) and b.date is not null and b.date >= current_date then
     insert into reminders(artist_id, client_id, kind, channel, send_at, text)
-    select a, c.id, 'cupo', 'wallet', current_date,
+    select a, c.id, 'cupo', 'ambos', now(),
       'Se liberó un cupo el ' || to_char(b.date, 'DD/MM') || coalesce(' a las ' || b.hour, '') || '. ¿Lo quieres? Escríbeme 🖤'
     from clients c where c.artist_id = a and c.consent_promos and c.id <> b.client_id;
     get diagnostics n = row_count;
@@ -244,11 +262,11 @@ begin
   select * into b from bookings where id = p_booking and artist_id = a;
   if not found then raise exception 'Reserva no encontrada'; end if;
   if b.status = 'realizado' then raise exception 'Esta sesión ya se realizó'; end if;
-  update reminders set status = 'cancelado' where booking_id = b.id and kind = 'recordatorio_cita' and status = 'programado';
+  update reminders set status = 'cancelado' where booking_id = b.id and status = 'programado'
+    and aviso_id in (select x->>'id' from artists, jsonb_array_elements(auto->'avisos') x where artists.id = a and x->>'momento' = 'antes_cita');
   update bookings set date = p_date, hour = coalesce(p_hour, hour) where id = b.id;
   if b.status = 'agendado' then
-    perform _schedule(a, b.client_id, b.id, 'recordatorio_cita', 'wallet', p_date - 1,
-      'Mañana es tu sesión' || coalesce(' a las ' || coalesce(p_hour, b.hour), '') || ' ✨');
+    perform _schedule_avisos(a, b.client_id, b.id, 'antes_cita', _cita_ts(p_date, coalesce(p_hour, b.hour)));
   end if;
 end $$;
 
@@ -291,7 +309,8 @@ begin
   return b.id;
 end $$;
 revoke execute on function public.apply_extraction(uuid, uuid, jsonb, int) from public, anon, authenticated;
-revoke execute on function public._schedule(uuid, uuid, uuid, text, text, date, text) from public, anon, authenticated;
+revoke execute on function public._schedule(uuid, uuid, uuid, text, text, timestamptz, text, text) from public, anon, authenticated;
+revoke execute on function public._schedule_avisos(uuid, uuid, uuid, text, timestamptz) from public, anon, authenticated;
 
 -- ───────────── Público (sin login) ─────────────
 -- Perfil público para el link / QR. Sólo datos que el tatuador eligió mostrar.

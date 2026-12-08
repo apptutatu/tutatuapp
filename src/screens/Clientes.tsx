@@ -6,7 +6,7 @@ import { Sheet } from '../components/Sheet'
 import { I } from '../components/Icons'
 import { BookingSheet, StatusPill } from '../components/BookingSheets'
 import { campaignEligible, CAMPAIGN_MIN_DAYS, segmentOf } from '../lib/engine'
-import { clp, initials, prettyDate, waLink } from '../lib/format'
+import { clp, initials, prettyDate, waLink, whenText, todayISO } from '../lib/format'
 import type { Booking, Segment } from '../lib/types'
 
 const SEGS: { k: Segment | 'todos'; t: string }[] = [
@@ -34,7 +34,7 @@ export default function Clientes() {
       </div>
       <input style={{ marginTop: 14 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar cliente" />
       <div className="seg" style={{ margin: '12px 0' }}>{SEGS.map((s) => <button key={s.k} className={seg === s.k ? 'on' : ''} onClick={() => setSeg(s.k)}>{s.t}</button>)}</div>
-      <button className="btn or full" onClick={() => setCamp(true)}>Enviar campaña a {SEGS.find((s) => s.k === seg)!.t.toLowerCase()}</button>
+      <button className="btn or full" onClick={() => setCamp(true)}>Enviar aviso a {SEGS.find((s) => s.k === seg)!.t.toLowerCase()}</button>
       <div className="sec">{list.length} {list.length === 1 ? 'cliente' : 'clientes'}</div>
       {list.length === 0 ? <div className="card line empty">Nadie en este grupo.</div> : (
         <div className="list">
@@ -55,15 +55,18 @@ export default function Clientes() {
 function CampaignSheet({ seg, onClose }: { seg: Segment | 'todos'; onClose: () => void }) {
   const { db, run } = useApp()
   const [text, setText] = useState(seg === 'dormido' ? '¡Hace rato no te vemos! Este mes tienes 15% en tu próximo tatuaje 🖤' : 'Abrí agenda para el próximo mes. ¿Te guardo un espacio? ✨')
+  const [fecha, setFecha] = useState(todayISO())
+  const [hora, setHora] = useState('12:00')
   const ok = campaignEligible(db!, seg)
   const total = db!.clients.filter((c) => seg === 'todos' || segmentOf(c) === seg).length
   return (
-    <Sheet onClose={onClose} label="Campaña">
-      <h2>Campaña</h2>
-      <p className="mute small">Sólo llega a quienes aceptaron promociones y no recibieron otra en los últimos {CAMPAIGN_MIN_DAYS} días. Así nadie se siente spameado.</p>
+    <Sheet onClose={onClose} label="Enviar aviso">
+      <h2>Enviar aviso</h2>
+      <p className="mute small">Un descuento, agenda nueva o un flash: lo escribes tú. Llega por su tarjeta y por WhatsApp solo a quienes aceptaron avisos y no recibieron otro en los últimos {CAMPAIGN_MIN_DAYS} días.</p>
       <div className="card li"><span className="big">{ok.length} de {total}</span><span className="small mute">la recibirán en su Wallet</span></div>
       <label>Mensaje<textarea value={text} maxLength={160} onChange={(e) => setText(e.target.value)} style={{ minHeight: 90 }} /></label>
-      <button className="btn or full" disabled={!ok.length || !text.trim()} onClick={async () => { await run((s) => s.scheduleCampaign(ok.map((c) => c.id), text.trim()), `Campaña programada para ${ok.length}`); onClose() }}>Enviar</button>
+      <div className="kpis"><label>Día<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label><label>Hora<input type="time" value={hora} onChange={(e) => setHora(e.target.value)} /></label></div>
+      <button className="btn or full" disabled={!ok.length || !text.trim() || !fecha} onClick={async () => { await run((s) => s.scheduleCampaign(ok.map((c) => c.id), text.trim(), new Date(`${fecha}T${hora}:00`).toISOString()), `Aviso programado para ${ok.length}`); onClose() }}>Enviar</button>
     </Sheet>
   )
 }
@@ -109,7 +112,7 @@ export function ClienteDetail() {
 
       <div className="sec">Mensajes automáticos</div>
       <div className="card">{rs.length === 0 ? <span className="mute small">Ninguno todavía.</span> : rs.map((r) => (
-        <div key={r.id} className="small"><span className={`pill ${r.status === 'enviado' ? 'ok' : r.status === 'cancelado' ? 'bad' : ''}`}>{r.status}</span> {prettyDate(r.sendAt)} · {r.text}</div>))}</div>
+        <div key={r.id} className="small"><span className={`pill ${r.status === 'enviado' ? 'ok' : r.status === 'cancelado' ? 'bad' : ''}`}>{r.status}</span> {whenText(r.sendAt)} · {r.text}</div>))}</div>
 
       <div className="sec">Notas</div>
       <textarea defaultValue={c.notes} placeholder="Alergias a cremas, referencias, lo que quieras recordar…" style={{ minHeight: 90 }}

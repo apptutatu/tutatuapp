@@ -11,6 +11,7 @@ import Agenda from './screens/Agenda'
 import Clientes, { ClienteDetail } from './screens/Clientes'
 import Perfil from './screens/Perfil'
 import Asistente from './screens/Asistente'
+import Anio from './screens/Anio'
 import Publico from './screens/Publico'
 import { Login, Onboarding } from './screens/Login'
 
@@ -30,6 +31,7 @@ function ArtistApp() {
         <Route path="/clientes/:id" element={<ClienteDetail />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/asistente" element={<Asistente />} />
+        <Route path="/anio" element={<Anio />} />
         <Route path="*" element={<Hoy />} />
       </Routes>
       <Nav />

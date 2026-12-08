@@ -2,10 +2,30 @@
 import { AUTO_DEFAULT, type DB } from '../lib/types'
 import { addDays, todayISO } from '../lib/format'
 
+// Historial de ejemplo para que "Tu año" tenga números (todo ficticio)
+function history(t: string) {
+  const y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7))
+  const rows: [string, string, number, number][] = [ // cliente, diseño, precio, meses atrás
+    ['c3', 'Manga blackwork · sesión 1', 150000, 10], ['c4', 'Golondrina en tobillo', 70000, 9], ['c3', 'Manga blackwork · sesión 2', 150000, 8],
+    ['c4', 'Flores en antebrazo', 90000, 7], ['c3', 'Manga blackwork · sesión 3', 110000, 5], ['c1', 'Luna fine line', 90000, 2],
+    ['c3', 'Manga blackwork · sesión 4', 110000, 1],
+  ]
+  const bookings: DB['bookings'] = []; const payments: DB['payments'] = []
+  rows.forEach(([cid, title, price, back], i) => {
+    const d = new Date(y, m - 1 - back, 10 + i)
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    bookings.push({ id: 'h' + i, clientId: cid, title, date, hour: '15:00', durationH: 3, price, discountPct: 0, deposit: 30000, status: 'realizado', createdAt: d.toISOString() })
+    payments.push({ id: 'ph' + i, bookingId: 'h' + i, clientId: cid, kind: 'abono', amount: 30000, method: 'transferencia', confirmedAt: new Date(d.getTime() - 7 * 864e5).toISOString() })
+    payments.push({ id: 'ps' + i, bookingId: 'h' + i, clientId: cid, kind: 'saldo', amount: price - 30000, method: 'transferencia', confirmedAt: d.toISOString() })
+  })
+  return { bookings, payments }
+}
+
 export function seed(): DB {
   const t = todayISO()
   const now = Date.now()
   const ago = (min: number) => new Date(now - min * 60000).toISOString()
+  const h = history(t)
   return {
     v: 1,
     artist: {
@@ -37,11 +57,13 @@ export function seed(): DB {
       ] },
     ],
     bookings: [
+      ...h.bookings,
       { id: 'b1', clientId: 'c1', title: 'luna · en muñeca', date: addDays(t, 3), hour: '16:00', durationH: 1, price: 70000, discountPct: 0, deposit: 25000, status: 'por_abonar', createdAt: ago(80), notes: 'Estilo: fine line' },
       { id: 'b2', clientId: 'c2', title: 'golondrina · en antebrazo · 12 cm', durationH: 2, price: 0, discountPct: 0, deposit: 25000, status: 'cotizado', createdAt: ago(15), notes: 'Estilo: fine line' },
       { id: 'b3', clientId: 'c3', title: 'Manga blackwork · sesión 5', date: t, hour: '12:00', durationH: 4, price: 180000, discountPct: 0, deposit: 40000, status: 'agendado', createdAt: ago(60 * 24 * 10) },
     ],
     payments: [
+      ...h.payments,
       { id: 'p1', bookingId: 'b3', clientId: 'c3', kind: 'abono', amount: 40000, method: 'transferencia', confirmedAt: ago(60 * 24 * 9) },
     ],
     reminders: [

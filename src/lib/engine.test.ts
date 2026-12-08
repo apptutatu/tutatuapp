@@ -11,14 +11,16 @@ describe('reglas de negocio', () => {
     expect(db.payments.length).toBe(before)
     expect(db.notices[0].title).toContain('dice que transfirió')
   })
-  it('confirmar abono agenda y programa el recordatorio del día antes', () => {
+  it('confirmar abono agenda y programa el aviso del día antes de la cita', () => {
     const db = seed()
     E.confirmDeposit(db, 'b1', 25000)
     expect(db.bookings.find((b) => b.id === 'b1')!.status).toBe('agendado')
-    expect(db.reminders.filter((r) => r.bookingId === 'b1').length).toBe(1)
+    const rs = db.reminders.filter((r) => r.bookingId === 'b1')
+    expect(rs.length).toBe(1)
+    expect(rs[0].avisoId).toBe('a4')
     expect(db.notices.find((n) => n.id === 'n1')!.done).toBe(true)
   })
-  it('confirmar pago final suma historial, sello y seguimiento; premio al completar', () => {
+  it('confirmar pago final suma historial, sello y los avisos del tatuador; premio al completar', () => {
     const db = seed()
     const c = db.clients.find((x) => x.id === 'c3')!
     const { reward } = E.confirmSessionPaid(db, 'b3', 140000)
@@ -34,19 +36,31 @@ describe('reglas de negocio', () => {
     E.confirmDeposit(db, 'b1', 25000)
     expect(db.reminders.filter((r) => r.bookingId === 'b1').length).toBe(0)
   })
-  it('los mensajes después del tatuaje siguen lo que eligió el tatuador', () => {
+  it('los avisos después del tatuaje salen cuando el tatuador eligió, con su texto', () => {
     const db = seed()
+    const t0 = Date.now()
     E.confirmSessionPaid(db, 'b3', 140000)
-    const kinds = db.reminders.filter((r) => r.bookingId === 'b3' && r.status === 'programado').map((r) => r.kind).sort()
-    expect(kinds).toEqual(['cuidados', 'reactivacion', 'sello'])
+    const rs = db.reminders.filter((r) => r.bookingId === 'b3' && r.kind === 'aviso')
+    expect(rs.map((r) => r.avisoId).sort()).toEqual(['a1', 'a2', 'a3'])
+    const unaHora = rs.find((r) => r.avisoId === 'a1')!
+    const diffH = (new Date(unaHora.sendAt).getTime() - t0) / 36e5
+    expect(diffH).toBeGreaterThan(0.95); expect(diffH).toBeLessThan(1.05)
+    expect(unaHora.text).toContain('Aún no te apliques crema')
+    // el tatuador apaga uno y escribe otro
     const db2 = seed()
-    db2.artist.auto = { ...db2.artist.auto, cuidados: { ...db2.artist.auto.cuidados, on: false }, proximo: { ...db2.artist.auto.proximo, dias: 45 } }
+    db2.artist.auto = { cupo: true, avisos: [
+      { ...db2.artist.auto.avisos[0], on: false },
+      { id: 'x', nombre: 'Mío', texto: 'Hola, soy yo', momento: 'despues_tatuaje', cantidad: 2, unidad: 'dias', on: true },
+    ] }
     E.confirmSessionPaid(db2, 'b3', 140000)
-    const rs = db2.reminders.filter((r) => r.bookingId === 'b3' && r.status === 'programado')
-    expect(rs.some((r) => r.kind === 'cuidados')).toBe(false)
-    const prox = rs.find((r) => r.kind === 'reactivacion')!
-    const diff = (new Date(prox.sendAt).getTime() - new Date(db2.bookings.find((b) => b.id === 'b3')!.date!).getTime()) / 864e5
-    expect(diff).toBe(45)
+    const rs2 = db2.reminders.filter((r) => r.bookingId === 'b3' && r.kind === 'aviso')
+    expect(rs2.map((r) => r.text)).toEqual(['Hola, soy yo'])
+  })
+  it('yearStats suma los ingresos del año por mes', () => {
+    const db = seed()
+    const st = E.yearStats(db)
+    expect(st.months.reduce((s, m) => s + m.income, 0)).toBe(st.income)
+    expect(st.sessions).toBeGreaterThan(0)
   })
   it('al cancelar una cita futura avisa el cupo solo a quienes aceptaron avisos', () => {
     const db = seed()

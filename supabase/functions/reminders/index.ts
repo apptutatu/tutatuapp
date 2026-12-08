@@ -1,4 +1,4 @@
-// Se ejecuta cada hora (cron). Envía los recordatorios del día que estén "programados".
+// Se ejecuta cada 15 minutos (cron), para que un aviso de "1 hora después" llegue a tiempo. Envía los recordatorios del día que estén "programados".
 // WhatsApp: usa plantillas aprobadas por Meta (categoría "utility" para citas/cuidados,
 // "marketing" para campañas). Wallet: actualiza el pase (pendiente, ver docs/PASOS.md).
 import { admin, json } from '../_shared/admin.ts'
@@ -9,10 +9,9 @@ const TEMPLATE = Deno.env.get('WHATSAPP_TEMPLATE') ?? 'tutatu_aviso' // plantill
 
 Deno.serve(async (req) => {
   if (CRON_SECRET && req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'forbidden' }, 403)
-  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' })
   const { data: due } = await admin.from('reminders')
     .select('id, kind, channel, text, client_id, clients(phone, consent_reminders, consent_promos), artists(studio, name, wa_phone_number_id)')
-    .eq('status', 'programado').lte('send_at', today).limit(200)
+    .eq('status', 'programado').lte('send_at', new Date().toISOString()).limit(200)
   let sent = 0, skipped = 0
   for (const r of due ?? []) {
     // deno-lint-ignore no-explicit-any

@@ -10,11 +10,16 @@ cotizaciones, precios, descuentos y citas. Hay sólo dos acciones manuales:
 
 Con esos dos toques se actualizan solos los ingresos, el historial del cliente y los sellos.
 
-**El tatuador cotiza y responde como siempre.** La IA solo lee el chat para anotar; nunca escribe
-por él. TUTATU le escribe al cliente solo en los momentos que el tatuador elige en Perfil →
-Mensajes automáticos: el día antes de la cita, los cuidados después del tatuaje, un recordatorio
-al mes ("¿se viene el próximo?"), un cupo que se liberó por una cancelación, y los descuentos que él
-mande. Solo a clientes que dieron permiso.
+**El proceso del tatuador no cambia.** Cotiza y responde por WhatsApp como siempre; la IA nunca
+escribe por él. Solo lee el chat para guardar la ficha de cada cliente (qué se tatuó, cuánto pagó),
+su agenda del año y sus números (Hoy → Tu año en números).
+
+Los avisos al cliente los escribe el propio tatuador y elige cuándo salen (Perfil → Tus avisos):
+por ejemplo "1 hora después del tatuaje: aún no te apliques crema", "al día siguiente: cuidados",
+"al mes: ¿se viene el próximo?", "el día antes de la cita", un cupo libre si alguien cancela, y los
+descuentos que mande desde Clientes con día y hora. Le llegan al cliente por su tarjeta (Wallet) y
+por WhatsApp, solo si aceptó, sin descargar nada. Así el tatuador le aparece directo a quienes se
+unieron a su grupo con el QR o el link, sin depender de Instagram.
 Un "te transferí" en el chat **nunca** marca algo como pagado: sólo crea un aviso para confirmar.
 
 El cliente no descarga nada: escanea el QR o abre el link de la bio, guarda al tatuador

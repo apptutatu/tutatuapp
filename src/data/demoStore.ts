@@ -67,7 +67,7 @@ export const demoStore: Store = {
   async rescheduleBooking(id, date, hour) { return commit((db) => E.rescheduleBooking(db, id, date, hour)) },
   async markNoShow(id) { return commit((db) => E.markNoShow(db, id)) },
   async dismissNotice(id) { return commit((db) => { const n = db.notices.find((x) => x.id === id); if (n) n.done = true }) },
-  async scheduleCampaign(ids, text) { return commit((db) => E.scheduleCampaign(db, ids, text)) },
+  async scheduleCampaign(ids, text, sendAt) { return commit((db) => E.scheduleCampaign(db, ids, text, sendAt)) },
   async updateClient(id, patch) { return commit((db) => { Object.assign(db.clients.find((c) => c.id === id)!, patch) }) },
   async reset() { mem = seed(); write(mem); return mem },
 }

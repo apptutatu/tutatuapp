@@ -16,7 +16,7 @@ export interface Store {
   markNoShow(bookingId: string): Promise<DB>
   dismissNotice(id: string): Promise<DB>
   /** Programa un mensaje de campaña (ya filtrado por permisos y frecuencia). */
-  scheduleCampaign(clientIds: string[], text: string): Promise<DB>
+  scheduleCampaign(clientIds: string[], text: string, sendAt?: string): Promise<DB>
   updateClient(id: string, patch: { notes?: string; name?: string; phone?: string }): Promise<DB>
   reset?(): Promise<DB>
 }
