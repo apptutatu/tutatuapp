@@ -115,7 +115,7 @@ export function ClienteDetail() {
 
       <div className="sec">Avisos que recibió</div>
       <div className="card">{rs.length === 0 ? <span className="mute small">Ninguno todavía.</span> : rs.map((r) => (
-        <div key={r.id} className="small"><span className={`pill ${r.status === 'enviado' ? 'ok' : r.status === 'cancelado' ? 'bad' : ''}`}>{r.status}</span> {whenText(r.sendAt)} · {r.text}</div>))}</div>
+        <div key={r.id} className="small"><span className={`pill ${r.status === 'enviado' ? 'ok' : r.status === 'cancelado' || r.status === 'error' ? 'bad' : ''}`}>{r.status === 'sin_tarjeta' ? 'sin tarjeta' : r.status}</span> {whenText(r.sendAt)} · {r.text}</div>))}</div>
 
       <div className="sec">Notas</div>
       <textarea defaultValue={c.notes} placeholder="Alergias a cremas, referencias, lo que quieras recordar…" style={{ minHeight: 90 }}

@@ -44,6 +44,7 @@ create table public.clients (
   consent_promos boolean not null default false,
   consent_at timestamptz,
   source text not null default 'manual' check (source in ('whatsapp','qr','link','manual')),
+  wallet_token uuid not null default gen_random_uuid() unique, -- código para pedir su tarjeta de Wallet (no es el id)
   created_at timestamptz not null default now(),
   unique (artist_id, phone)
 );
@@ -106,7 +107,7 @@ create table public.reminders (
   send_at timestamptz not null,
   aviso_id text,
   text text not null,
-  status text not null default 'programado' check (status in ('programado','enviado','cancelado','error')),
+  status text not null default 'programado' check (status in ('programado','enviado','cancelado','error','sin_tarjeta')), -- sin_tarjeta: el cliente aún no guarda su tarjeta
   sent_at timestamptz
 );
 
@@ -337,7 +338,8 @@ begin
   returning id into cid;
   insert into notices(artist_id, title, body) values (a, trim(p_name) || ' te guardó desde tu QR',
     'Ya le van a llegar tus recordatorios sin que hagas nada.');
-  return cid;
+  -- Devuelve el código para guardar la tarjeta en Wallet, nunca el id del cliente
+  return (select wallet_token from clients where id = cid);
 end $$;
 grant execute on function public.public_artist(text) to anon, authenticated;
 grant execute on function public.public_join(text, text, text, boolean, boolean) to anon, authenticated;

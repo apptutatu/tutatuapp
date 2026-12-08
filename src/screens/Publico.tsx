@@ -6,6 +6,8 @@ import { demoStore, demoJoin } from '../data/demoStore'
 import { Mark, Wordmark } from '../brand/Logo'
 import { I } from '../components/Icons'
 import { waLink } from '../lib/format'
+import { WalletCard } from '../components/WalletCard'
+import { PUBLIC_URL } from '../lib/supabase'
 
 interface PubArtist { slug: string; name: string; studio: string; city: string; whatsapp: string; instagram?: string; bio?: string; stamps_for_reward: number; reward_text: string; plan: string }
 
@@ -15,7 +17,9 @@ export default function Publico() {
   const [step, setStep] = useState<'home' | 'save' | 'saved'>('home')
   const [f, setF] = useState({ name: '', phone: '', rem: true, promo: false })
   const [err, setErr] = useState('')
-  const [wallet, setWallet] = useState(false)
+  const [walletToken, setWalletToken] = useState<string | null>(null)
+  const [walletMsg, setWalletMsg] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     (async () => {
@@ -38,12 +42,23 @@ export default function Publico() {
     const phone = f.phone.replace(/\D/g, '')
     if (f.name.trim().length < 2 || phone.length < 8) { setErr('Completa tu nombre y WhatsApp.'); return }
     if (supabase) {
-      const { error } = await supabase.rpc('public_join', { p_slug: slug, p_name: f.name, p_phone: phone, p_reminders: f.rem, p_promos: f.promo })
+      const { data, error } = await supabase.rpc('public_join', { p_slug: slug, p_name: f.name, p_phone: phone, p_reminders: f.rem, p_promos: f.promo })
       if (error) { setErr('No pudimos guardarte. Intenta de nuevo.'); return }
+      setWalletToken(typeof data === 'string' ? data : null)
     } else {
       demoJoin(f.name.trim(), phone, f.rem, f.promo)
     }
     setStep('saved')
+  }
+
+  const saveWallet = async () => {
+    setWalletMsg('')
+    if (!supabase || !walletToken) { setWalletMsg('Esto es una demo: así se verá tu tarjeta en Google Wallet. En la versión real se guarda en tu celular con un toque.'); return }
+    setBusy(true)
+    const { data, error } = await supabase.functions.invoke('wallet-save', { body: { token: walletToken } })
+    setBusy(false)
+    if (error || !data?.url) { setWalletMsg('La tarjeta de Google Wallet todavía no está lista. Te avisamos apenas se pueda guardar.'); return }
+    location.href = data.url
   }
 
   const quote = waLink(a.whatsapp, `Hola ${a.name}! Te escribo desde tu link de TUTATU. Quiero cotizar un tatuaje: `)
@@ -83,8 +98,11 @@ export default function Publico() {
 
       {step === 'saved' && <div className="stack" style={{ marginTop: 14 }}>
         <div className="card li"><h2>¡Ya estás en el grupo de {a.name}! 🖤</h2><span className="small mute">Sus avisos te llegarán al celular, solo los que aceptaste. Puedes cerrar esta página.</span></div>
-        <button className="btn full" onClick={() => setWallet(true)}>Agregar tarjeta a mi Wallet</button>
-        {wallet && <p className="small mute">La tarjeta para Apple Wallet y Google Wallet llega pronto. Mientras tanto, los avisos te llegan por WhatsApp.</p>}
+        <WalletCard studio={a.studio || a.name} clientName={f.name.trim() || 'Tu nombre'} stamps={0} goal={a.stamps_for_reward} reward={a.reward_text}
+          link={`${PUBLIC_URL}/t/${a.slug}`} aviso="Aquí te llegan sus avisos: cuidados, cupos libres y descuentos." />
+        <button className="btn gw full" disabled={busy} onClick={saveWallet}>Guardar en Google Wallet</button>
+        {walletMsg && <p className="small mute">{walletMsg}</p>}
+        <p className="tiny mute" style={{ textAlign: 'center' }}>Apple Wallet llega pronto. Mientras tanto, en iPhone los avisos te llegan por WhatsApp si {a.name} lo tiene activado.</p>
         <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar ahora</a>
       </div>}
     </main>

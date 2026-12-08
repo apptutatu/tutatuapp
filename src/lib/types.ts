@@ -143,7 +143,7 @@ export interface Reminder {
   kind: ReminderKind
   sendAt: string // fecha y hora ISO
   text: string
-  status: 'programado' | 'enviado' | 'cancelado'
+  status: 'programado' | 'enviado' | 'cancelado' | 'error' | 'sin_tarjeta'
   channel: 'whatsapp' | 'wallet' | 'push' | 'ambos'
   avisoId?: string
 }

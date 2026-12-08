@@ -80,3 +80,7 @@ npm run build      # versión para publicar (carpeta dist)
 ## Ponerla en internet de verdad
 
 Sigue **[docs/PASOS.md](docs/PASOS.md)**: paso a paso, sin saber programar.
+
+## Tarjeta en Google Wallet
+
+Cómo se activa la tarjeta real y qué cuentas crear: ver `docs/WALLET.md`.

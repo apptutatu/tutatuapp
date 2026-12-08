@@ -6,6 +6,8 @@ import { supabase, PUBLIC_URL } from '../lib/supabase'
 import { clp } from '../lib/format'
 import type { Plan } from '../lib/types'
 import { AutoMessagesSettings } from '../components/AutoMessages'
+import { WalletCard } from '../components/WalletCard'
+import { autoOf } from '../lib/engine'
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
@@ -42,6 +44,13 @@ export default function Perfil() {
           <a className="btn ink sm" href={qr} download={`tutatu-qr-${db.artist.slug}.png`}>Descargar QR</a>
           <a className="btn ink sm" href={`${import.meta.env.BASE_URL}t/${db.artist.slug}`} target="_blank" rel="noreferrer">Ver como cliente</a>
         </div>
+      </div>
+
+      <div className="sec">La tarjeta de tus clientes</div>
+      <div className="card" style={{ gap: 14 }}>
+        <p className="small mute">Al unirse a tu grupo, tu cliente guarda esta tarjeta en Google Wallet. Ahí ve sus sellos, te escribe por WhatsApp con un toque y le llegan tus avisos como notificación, gratis.</p>
+        <WalletCard studio={db.artist.studio || db.artist.name} clientName="Camila R." stamps={2} goal={db.artist.stampsForReward} reward={db.artist.rewardText}
+          link={link} aviso={autoOf(db).avisos.find((x) => x.on && x.texto.trim())?.texto} />
       </div>
 
       <div className="sec">Tus avisos para clientes</div>
