@@ -151,3 +151,23 @@ label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
 .card.oficio{display:grid;gap:6px;justify-items:start;text-align:left;padding:18px}
 .oficio-emoji{font-size:30px;line-height:1}
 @media (min-width:980px){.oficios{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Entrar y primeros pasos */
+.app.auth{display:flex;flex-direction:column;gap:16px;min-height:100%;padding-bottom:calc(env(safe-area-inset-bottom) + 28px);padding-top:calc(env(safe-area-inset-top) + 40px)}
+.auth h1.auth-hero{font-size:clamp(30px,9vw,40px)}
+.auth .top{margin-bottom:0}
+.back{width:44px;height:44px;border-radius:50%;background:var(--ink2);display:grid;place-items:center;font-size:20px}
+.btn.apple{background:#0B0A0D;color:var(--bone);border:2px solid var(--ink3)}
+.or-line{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}
+.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--ink3)}
+button.link{color:var(--or);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--ink3)}.dots i.on{background:var(--or);width:22px;border-radius:99px}
+.note{border:2px dashed var(--li);border-radius:18px;padding:12px 14px;font-size:14px;color:var(--li)}
+.toggle-row{display:flex;color:var(--bone);font-size:15px;font-weight:400;gap:12px}
+input.switch{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:var(--ink3);border:0;padding:0;position:relative;flex:none;cursor:pointer;transition:background .15s}
+input.switch::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--bone);transition:left .15s}
+input.switch:checked{background:var(--li)}
+input.switch:checked::after{left:24px;background:var(--ink)}
+.aviso-correo{flex:1;align-content:center;justify-items:center;text-align:center;gap:18px}
+.icono-correo{width:96px;height:96px;border-radius:28px;background:var(--li);color:var(--ink);display:grid;place-items:center}
+@media (min-width:980px){.app.auth{max-width:440px}}

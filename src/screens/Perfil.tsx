@@ -10,6 +10,9 @@ import { WalletCard } from '../components/WalletCard'
 import { autoOf } from '../lib/engine'
 import { BRAND, isMimo } from '../brand/brand'
 import { OFICIOS, OFICIOS_MIMO, type Oficio } from '../lib/oficios'
+import { setDemoSesion } from '../data/demoSesion'
+
+const PROVEEDOR: Record<string, string> = { google: 'Google', apple: 'Apple', email: 'tu correo' }
 
 const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
   { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
@@ -20,6 +23,13 @@ const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
 export default function Perfil() {
   const { db, run, mode } = useApp()
   const [qr, setQr] = useState('')
+  const [cuenta, setCuenta] = useState('')
+  useEffect(() => {
+    supabase?.auth.getUser().then(({ data }) => {
+      const u = data.user
+      if (u) setCuenta(`${u.email ?? ''} · entraste con ${PROVEEDOR[u.app_metadata?.provider ?? 'email'] ?? 'tu correo'}`)
+    })
+  }, [])
   const [f, setF] = useState(() => db ? { ...db.artist } : null)
   const link = db ? `${PUBLIC_URL}/t/${db.artist.slug}` : ''
   useEffect(() => { if (link) QRCode.toDataURL(link, { margin: 1, width: 480, color: { dark: '#141217', light: '#F4F1EA' } }).then(setQr) }, [link])
@@ -38,7 +48,7 @@ export default function Perfil() {
 
       <div className="sec">Tu QR y tu link</div>
       <div className="card bone">
-        <p className="small mute">Ponlo en tu bio de Instagram y en el estudio. Quien lo escanea o entra al link se une a tu grupo y recibe tus avisos, sin descargar nada.</p>
+        <p className="small mute">Ponlo en tu bio de Instagram y donde atiendes. Quien lo escanea o entra al link se une a tu grupo y recibe tus avisos, sin descargar nada.</p>
         <div className="qr">{qr && <img src={qr} alt={`Código QR de ${link}`} />}</div>
         <b style={{ wordBreak: 'break-all' }}>{link}</b>
         <div className="btns">
@@ -74,7 +84,7 @@ export default function Perfil() {
         )}
         <div className="kpis">
           <label>Tu nombre<input value={f.name} onChange={set('name')} /></label>
-          <label>Estudio<input value={f.studio} onChange={set('studio')} /></label>
+          <label>Nombre artístico<input value={f.studio} onChange={set('studio')} /></label>
           <label>Ciudad<input value={f.city} onChange={set('city')} /></label>
           <label>Instagram<input value={f.instagram ?? ''} onChange={set('instagram')} /></label>
           <label>WhatsApp (569…)<input inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></label>
@@ -103,9 +113,10 @@ export default function Perfil() {
       </div>
 
       <div className="sec">Cuenta</div>
+      {cuenta && <p className="small mute" style={{ marginBottom: 10 }}>{cuenta}</p>}
       <div className="btns">
         {mode === 'demo' && <button className="btn ghost sm" onClick={() => run(async (s) => { const d = await s.reset!(); setF({ ...d.artist }); return d }, 'Datos de ejemplo restaurados')}>Reiniciar demo</button>}
-        {supabase && <button className="btn ghost sm" onClick={async () => { await supabase!.auth.signOut(); location.href = import.meta.env.BASE_URL }}>Cerrar sesión</button>}
+        <button className="btn ghost sm" onClick={async () => { if (supabase) await supabase.auth.signOut(); else setDemoSesion('fuera'); location.href = import.meta.env.BASE_URL }}>Cerrar sesión</button>
       </div>
     </main>
   )

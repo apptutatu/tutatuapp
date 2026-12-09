@@ -13,16 +13,20 @@ import Perfil from './screens/Perfil'
 import Asistente from './screens/Asistente'
 import Anio from './screens/Anio'
 import Publico from './screens/Publico'
-import { Login, Onboarding } from './screens/Login'
+import Entrar, { NuevaClave } from './screens/Entrar'
+import Pasos from './screens/Pasos'
+import { demoSesion, setDemoSesion } from './data/demoSesion'
 import ElegirOficio from './screens/ElegirOficio'
 import { demoPideOficio } from './data/demoStore'
 
 function ArtistApp() {
   const { db, error, mode } = useApp()
-  const [pide, setPide] = useState(() => mode === 'demo' && demoPideOficio())
-  if (error === 'NO_ARTIST') return <Onboarding />
+  const [pasos, setPasos] = useState(() => mode === 'demo' && demoSesion() === 'pasos')
+  const [pide, setPide] = useState(() => mode === 'demo' && !pasos && demoPideOficio())
+  if (error === 'NO_ARTIST') return <Pasos onDone={() => {}} />
   if (error) return <main className="app"><div className="card line empty">No pudimos cargar tus datos: {error}</div></main>
   if (!db) return <main className="app"><p className="mute">Cargando…</p></main>
+  if (pasos) return <Pasos onDone={() => { setDemoSesion('dentro'); setPasos(false) }} />
   if (pide) return <ElegirOficio onDone={() => setPide(false)} />
   return (
     <>
@@ -43,17 +47,26 @@ function ArtistApp() {
   )
 }
 
+/** Modo demo: sin cuentas, pero con las mismas pantallas de entrada. */
+function DemoGate() {
+  const [ses, setSes] = useState(demoSesion)
+  if (ses === 'fuera') return <Entrar onDemo={(a) => { const v = a === 'crear' ? 'pasos' : 'dentro'; setDemoSesion(v); setSes(v) }} />
+  return <AppProvider key={ses}><ArtistApp /></AppProvider>
+}
+
 function Gate() {
   const [session, setSession] = useState<Session | null | 'loading'>(supabase ? 'loading' : null)
+  const [nuevaClave, setNuevaClave] = useState(false)
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { setSession(s); if (e === 'PASSWORD_RECOVERY') setNuevaClave(true) })
     return () => data.subscription.unsubscribe()
   }, [])
-  if (!supabase) return <AppProvider><ArtistApp /></AppProvider>
+  if (!supabase) return <DemoGate />
   if (session === 'loading') return null
-  if (!session) return <Login />
+  if (nuevaClave && session) return <NuevaClave onDone={() => setNuevaClave(false)} />
+  if (!session) return <Entrar />
   return <AppProvider key={session.user.id}><ArtistApp /></AppProvider>
 }
 
