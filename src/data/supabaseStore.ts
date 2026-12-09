@@ -20,6 +20,7 @@ const toArtist = (a: any): Artist => ({
   depositDefault: a.deposit_default, stampsForReward: a.stamps_for_reward, rewardText: a.reward_text,
   auto: { ...oficioDe(a.oficio).auto, ...(a.auto ?? {}) },
   ...(a.oficio && a.oficio !== 'tatuaje' ? { oficio: a.oficio } : {}),
+  planStatus: a.plan_status ?? 'activo', planHasta: a.plan_hasta ?? undefined, cardBrand: a.card_brand ?? undefined, cardLast4: a.card_last4 ?? undefined,
 })
 const toBooking = (b: any): Booking => ({
   id: b.id, clientId: b.client_id, title: b.title, date: b.date ?? undefined, hour: b.hour ?? undefined,

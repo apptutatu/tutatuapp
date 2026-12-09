@@ -65,7 +65,7 @@ export function WhatsApp() {
 }
 
 /* ---------- Planes y pago ---------- */
-const PLANES: { k: Plan; nombre: string; precio: number; texto: string }[] = [
+export const PLANES: { k: Plan; nombre: string; precio: number; texto: string }[] = [
   { k: 'free', nombre: 'Free', precio: 0, texto: 'Tu QR, 20 tarjetas y anuncios de productos del rubro dentro de la app.' },
   { k: 'ink', nombre: isMimo ? 'Plus' : 'Ink', precio: 6990, texto: 'Sin anuncios, 200 tarjetas, sellos, avisos automáticos y resumen diario.' },
   { k: 'pro', nombre: 'Pro', precio: 14990, texto: `Todo ${isMimo ? 'Plus' : 'Ink'}, más la IA que lee tus chats y el asistente.` },
@@ -92,70 +92,6 @@ export function Planes() {
         ))}
       </div>
       <div className="note" style={{ marginTop: 14 }}>Primeros 30 fundadores: 3 meses de Pro gratis cuando salga.</div>
-    </main>
-  )
-}
-
-export function Pagar() {
-  const { plan = 'pro' } = useParams()
-  const { run, mode } = useApp()
-  const nav = useNavigate()
-  const [metodo, setMetodo] = useState<'tarjeta' | 'transferencia'>('tarjeta')
-  const [pagando, setPagando] = useState(false)
-  const p = PLANES.find((x) => x.k === plan) ?? PLANES[2]
-  const iva = Math.round(p.precio - p.precio / 1.19)
-  const pagar = () => {
-    setPagando(true)
-    setTimeout(async () => { await run((s) => s.updateArtist({ plan: p.k })); nav(`/pago-listo/${p.k}?m=${metodo}`, { replace: true }) }, 1200)
-  }
-  return (
-    <main className="app">
-      <div className="top"><Link to="/planes" className="back" aria-label="Volver">←</Link><span className="badge demo">Pago de prueba</span></div>
-      <h1>Pasar a {p.nombre}</h1>
-      <div className="card" style={{ marginTop: 16 }}>
-        <div className="row between"><span className="small">Plan {p.nombre} mensual</span><b className="small">{clp(p.precio)}</b></div>
-        <div className="row between"><span className="tiny mute">Incluye IVA</span><span className="tiny mute">{clp(iva)}</span></div>
-        <div style={{ height: 1, background: 'var(--line)' }} />
-        <div className="row between"><b>Total hoy</b><b className="thin" style={{ fontSize: 24 }}>{clp(p.precio)}</b></div>
-        <span className="tiny mute">Se renueva cada mes. Cancelas cuando quieras desde tu perfil.</span>
-      </div>
-      <Sec>Cómo quieres pagar</Sec>
-      <div className="list">
-        {([['tarjeta', 'Tarjeta de crédito o débito', 'Se renueva sola cada mes'], ['transferencia', 'Transferencia bancaria', 'Te recordamos pagar cada mes']] as const).map(([k, t, s]) => (
-          <label key={k} className="item" style={{ cursor: 'pointer' }}>
-            <input type="radio" name="metodo" checked={metodo === k} onChange={() => setMetodo(k)} style={{ width: 22, height: 22, flex: 'none', accentColor: 'var(--or)', padding: 0 }} />
-            <span className="grow"><span className="t">{t}</span><span className="s">{s}</span></span>
-          </label>
-        ))}
-      </div>
-      <p className="small mute" style={{ marginTop: 12 }}>Los datos de tu tarjeta los pide Flow en su propia página segura. {BRAND.name} nunca los ve ni los guarda.</p>
-      <div className="note" style={{ marginTop: 14 }}>{mode === 'demo' ? 'Demo: el botón simula el pago. No se cobra nada.' : 'Por ahora el pago es de prueba: no se cobra nada.'}</div>
-      <button className="btn or full" style={{ marginTop: 14 }} disabled={pagando} onClick={pagar}>{pagando ? 'Procesando…' : `Pagar ${clp(p.precio)}`}</button>
-    </main>
-  )
-}
-
-export function PagoListo() {
-  const { plan = 'pro' } = useParams()
-  const metodo = new URLSearchParams(location.search).get('m')
-  const p = PLANES.find((x) => x.k === plan) ?? PLANES[2]
-  const prox = new Date(); prox.setMonth(prox.getMonth() + 1)
-  const [correo, setCorreo] = useState('')
-  useEffect(() => { supabase?.auth.getUser().then(({ data }) => setCorreo(data.user?.email ?? '')) }, [])
-  return (
-    <main className="app" style={{ display: 'grid', alignContent: 'center', gap: 18, minHeight: '100%', textAlign: 'center', justifyItems: 'center' }}>
-      <div style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--li)', color: 'var(--ink)', display: 'grid', placeItems: 'center' }}>
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
-      </div>
-      <h1>¡Ya eres {p.nombre}!</h1>
-      <p className="mute">{p.k === 'pro' ? 'La IA ya está leyendo tus chats y el asistente está activo.' : 'Ya no ves anuncios y tus avisos salen solos.'}</p>
-      <div className="list" style={{ width: '100%', textAlign: 'left' }}>
-        <div className="item"><span className="grow"><span className="s">Pagaste</span><span className="t">{clp(p.precio)} · {metodo === 'transferencia' ? 'transferencia' : 'tarjeta'}</span></span></div>
-        <div className="item"><span className="grow"><span className="s">Próximo cobro</span><span className="t">{prox.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</span></span></div>
-        <div className="item"><span className="grow"><span className="s">Boleta</span><span className="t">{correo ? `Enviada a ${correo}` : 'Te llega al correo de tu cuenta'}</span></span></div>
-      </div>
-      <p className="tiny mute">Pago de prueba: no se cobró nada.</p>
-      <Link to="/" className="btn or full">Ir a mi día</Link>
     </main>
   )
 }
@@ -188,7 +124,7 @@ export function Cuenta() {
       <div className="list">
         <div className="item"><span className="grow"><span className="s">Entras con</span><span className="t">{u ? `${PROVEEDOR[u.prov] ?? 'tu correo'} · ${u.email ?? ''}` : 'Demo · sin cuenta real'}</span></span></div>
         {(!u || u.prov === 'email') && <button className="item" onClick={() => setClave(!clave)}><span className="grow"><span className="t">Cambiar contraseña</span><span className="s">Mínimo 8 caracteres</span></span><span className="mute">›</span></button>}
-        <Link to="/planes" className="item" style={{ textDecoration: 'none' }}><span className="grow"><span className="t">Plan y pagos</span><span className="s">Plan {nombrePlan(db.artist.plan)}</span></span><span className="mute">›</span></Link>
+        <Link to="/mi-suscripcion" className="item" style={{ textDecoration: 'none' }}><span className="grow"><span className="t">Mi suscripción y pagos</span><span className="s">Plan {nombrePlan(db.artist.plan)}</span></span><span className="mute">›</span></Link>
       </div>
       {clave && <div className="card" style={{ marginTop: 12 }}>
         <label>Nueva contraseña<input type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} /></label>

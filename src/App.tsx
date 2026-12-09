@@ -16,7 +16,8 @@ import Publico from './screens/Publico'
 import Entrar, { NuevaClave } from './screens/Entrar'
 import Pasos from './screens/Pasos'
 import Notificaciones from './screens/Notificaciones'
-import { WhatsApp, Planes, Pagar, PagoListo, Cuenta, EliminarCuenta, Ayuda } from './screens/Cuenta'
+import { WhatsApp, Planes, Cuenta, EliminarCuenta, Ayuda } from './screens/Cuenta'
+import { Pagar, Verificando, PagoListo, PagoRechazado, MiSuscripcion, CancelarPlan, PlanPausado } from './screens/Suscripcion'
 import { SinInternet } from './components/SinInternet'
 import { demoSesion, setDemoSesion } from './data/demoSesion'
 import ElegirOficio from './screens/ElegirOficio'
@@ -48,6 +49,11 @@ function ArtistApp() {
         <Route path="/planes" element={<Planes />} />
         <Route path="/pagar/:plan" element={<Pagar />} />
         <Route path="/pago-listo/:plan" element={<PagoListo />} />
+        <Route path="/verificando/:plan" element={<Verificando />} />
+        <Route path="/pago-rechazado" element={<PagoRechazado />} />
+        <Route path="/mi-suscripcion" element={<MiSuscripcion />} />
+        <Route path="/cancelar-plan" element={<CancelarPlan />} />
+        <Route path="/plan-pausado" element={<PlanPausado />} />
         <Route path="/cuenta" element={<Cuenta />} />
         <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
         <Route path="/ayuda" element={<Ayuda />} />

@@ -19,7 +19,11 @@ export interface Artist {
   rewardText: string // ej: "20% en tu próximo tatuaje"
   auto: AutoMessages // cuándo se mandan mensajes automáticos (los elige el tatuador)
   oficio?: Oficio // sin oficio = tatuaje
-  waConectado?: boolean // demo: WhatsApp Business conectado (en la versión real lo dice la conexión con Meta)
+  waConectado?: boolean
+  planStatus?: 'activo' | 'pendiente' | 'cancela_al_final' | 'cancelado' // estado del cobro mensual (Flow)
+  planHasta?: string // próximo cobro o fin del período pagado (yyyy-mm-dd)
+  cardBrand?: string
+  cardLast4?: string // demo: WhatsApp Business conectado (en la versión real lo dice la conexión con Meta)
 }
 
 /**

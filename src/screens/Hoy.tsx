@@ -11,6 +11,7 @@ import { addDays, clp, dayOf, timeAgo, todayISO, whenText } from '../lib/format'
 import type { Booking, Notice } from '../lib/types'
 import { sinLeer } from '../lib/vistos'
 import { GrupoVacio } from './Clientes'
+import { AvisoPago } from './Suscripcion'
 
 export default function Hoy() {
   const { db } = useApp()
@@ -46,6 +47,7 @@ export default function Hoy() {
       </>} />
       <p className="small mute">{new Date().toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase())}</p>
       <h1>Hola, {db.artist.name}</h1>
+      <AvisoPago />
       {db.clients.length === 0 && <>
         <div style={{ marginTop: 18 }}><GrupoVacio /></div>
         <div className="sec">Para partir</div>

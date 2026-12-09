@@ -40,8 +40,8 @@ export default function Perfil() {
     <main className="app">
       <Top />
       <h1>Tu perfil</h1>
-      <Link to="/planes" className="card or tap" style={{ textDecoration: 'none', marginTop: 16 }}>
-        <div className="row between"><b>Plan {nombrePlan(db.artist.plan)}</b><span className="pill" style={{ background: 'var(--ink)', color: 'var(--bone)' }}>{db.artist.plan === 'pro' ? 'Todo incluido' : 'Ver planes →'}</span></div>
+      <Link to={db.artist.plan === 'free' ? '/planes' : '/mi-suscripcion'} className="card or tap" style={{ textDecoration: 'none', marginTop: 16 }}>
+        <div className="row between"><b>Plan {nombrePlan(db.artist.plan)}</b><span className="pill" style={{ background: 'var(--ink)', color: 'var(--bone)' }}>{db.artist.planStatus === 'pendiente' ? 'Pago pendiente' : db.artist.plan === 'free' ? 'Ver planes →' : 'Mi suscripción →'}</span></div>
         <span className="small mute">{db.artist.plan === 'pro' ? 'La IA lee tus chats y el asistente está activo.' : 'Pasa a Pro por $14.990 al mes: la IA lee tus chats y tienes el asistente.'}</span>
       </Link>
       <div className="list" style={{ marginTop: 12 }}>

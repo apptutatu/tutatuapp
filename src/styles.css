@@ -283,3 +283,7 @@ input.switch:checked::after{background:var(--ink)}
 .mini-notif{position:absolute;left:4px;right:4px;top:22px;height:16px;border-radius:5px;background:rgba(244,241,234,.92);animation:mini 3s ease-in-out infinite}
 @keyframes mini{0%,15%{transform:translateY(-26px);opacity:0}30%,80%{transform:none;opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cel-notif,.cel-tarjeta,.mini-notif{animation:none}}
+.anillo{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--or),var(--li),rgba(244,241,234,.08) 70%);display:grid;place-items:center;animation:gira 1.4s linear infinite}
+.anillo>span{width:96px;height:96px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--or);animation:gira 1.4s linear infinite reverse}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.anillo,.anillo>span{animation:none}}
