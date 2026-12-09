@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Fundadores from './screens/Fundadores'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { AppProvider, useApp } from './state'
@@ -91,6 +92,7 @@ function Gate() {
 function Routed() {
   const loc = useLocation()
   // La página pública del tatuador no pide login.
+  if (loc.pathname.replace(/\/$/, '') === '/fundadores') return <Fundadores />
   if (loc.pathname.startsWith('/t/')) return <Routes><Route path="/t/:slug" element={<Publico />} /></Routes>
   return <Gate />
 }

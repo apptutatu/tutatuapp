@@ -39,6 +39,8 @@ jobs:
       # Una ruta de MIMO que no existe pasa por el 404 de TUTATU: este script la manda a MIMO, que la recupera.
       - run: |
           sed 's#<head>#<head><script>var b="/tutatuapp/mimo/";if(location.pathname.indexOf(b)===0||location.pathname+"/"===b){sessionStorage.setItem("spa-redirect",location.pathname+location.search+location.hash);location.replace(b)}</script>#' dist/index.html > dist/404.html
+          # El QR de la convención apunta a /fundadores: que abra directo, sin pasar por el 404.
+          mkdir -p dist/fundadores && cp dist/index.html dist/fundadores/index.html
       - uses: actions/configure-pages@v5
         with:
           enablement: true
