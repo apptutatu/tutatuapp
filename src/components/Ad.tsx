@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useApp } from '../state'
 /** Espacio publicitario del plan Gratis. En producción se reemplaza por AdSense/AdMob (ver docs/PASOS.md). */
 export function Ad({ slot }: { slot: string }) {
@@ -6,7 +7,7 @@ export function Ad({ slot }: { slot: string }) {
   return (
     <div className="ad" data-ad-slot={slot}>
       <span>Publicidad · espacio para anuncio</span>
-      <a href={`${import.meta.env.BASE_URL}perfil#planes`} className="pill">Quitar anuncios</a>
+      <Link to="/planes" className="btn ghost sm">Quitar anuncios</Link>
     </div>
   )
 }

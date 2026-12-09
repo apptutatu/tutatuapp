@@ -33,13 +33,13 @@ export default function Agenda() {
     <main className="app">
       <Top />
       <h1>Agenda</h1>
-      <div className="seg" style={{ margin: '14px 0' }}>
+      <div className="seg" role="group" tabIndex={0} aria-label="Filtro" style={{ margin: '14px 0' }}>
         {week.map((d) => {
           const n = db.bookings.filter((b) => b.date === d && b.status === 'agendado').length
           return <span key={d} className="pill" style={{ flexDirection: 'column', padding: '8px 12px', background: n ? 'var(--or)' : undefined, color: n ? 'var(--ink)' : undefined }}><b>{prettyDate(d).split(' ')[0]}</b><span className="tiny">{n ? `${n} ses.` : 'libre'}</span></span>
         })}
       </div>
-      <div className="seg"><button className={!past ? 'on' : ''} onClick={() => setPast(false)}>Próximas</button><button className={past ? 'on' : ''} onClick={() => setPast(true)}>Historial</button></div>
+      <div className="seg" role="group" tabIndex={0} aria-label="Filtro"><button className={!past ? 'on' : ''} onClick={() => setPast(false)}>Próximas</button><button className={past ? 'on' : ''} onClick={() => setPast(true)}>Historial</button></div>
 
       {!past && noDate.length > 0 && <>
         <div className="sec">Cotizaciones sin fecha</div>

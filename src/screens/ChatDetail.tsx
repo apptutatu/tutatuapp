@@ -41,7 +41,7 @@ export default function ChatDetail() {
       {mode === 'demo' && (
         <div className="card line" style={{ marginTop: 12 }}>
           <span className="tiny mute">MODO DEMO · simula un mensaje nuevo</span>
-          <div className="seg"><button className={as === 'client' ? 'on' : ''} onClick={() => setAs('client')}>Cliente</button><button className={as === 'artist' ? 'on' : ''} onClick={() => setAs('artist')}>Tú</button></div>
+          <div className="seg" role="group" tabIndex={0} aria-label="Filtro"><button className={as === 'client' ? 'on' : ''} onClick={() => setAs('client')}>Cliente</button><button className={as === 'artist' ? 'on' : ''} onClick={() => setAs('artist')}>Tú</button></div>
           <div className="row"><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Ej: te transferí $25.000" /><button className="btn or sm" onClick={send}>Enviar</button></div>
         </div>
       )}

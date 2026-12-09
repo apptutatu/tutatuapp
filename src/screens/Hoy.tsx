@@ -5,7 +5,7 @@ import { Top } from '../components/Top'
 import { ConfirmSheet, BookingSheet, StatusPill } from '../components/BookingSheets'
 import { Ad } from '../components/Ad'
 import { summary, balanceOf } from '../lib/engine'
-import { lemaDe, BRAND } from '../brand/brand'
+import { BRAND } from '../brand/brand'
 import { palabras } from '../lib/oficios'
 import { addDays, clp, dayOf, timeAgo, todayISO, whenText } from '../lib/format'
 import type { Booking, Notice } from '../lib/types'
@@ -44,8 +44,8 @@ export default function Hoy() {
           {nuevas > 0 && <span className="dot" />}
         </Link>
       </>} />
-      <h1>Hola, {db.artist.name} 👋</h1>
-      <p className="mute" style={{ marginTop: 6 }}>{lemaDe(db?.artist.oficio)}</p>
+      <p className="small mute">{new Date().toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase())}</p>
+      <h1>Hola, {db.artist.name}</h1>
       {db.clients.length === 0 && <>
         <div style={{ marginTop: 18 }}><GrupoVacio /></div>
         <div className="sec">Para partir</div>
@@ -73,24 +73,6 @@ export default function Hoy() {
         </div>
       </>}
 
-      <div className="row between" style={{ marginTop: 26, marginBottom: 10 }}>
-        <div className="sec" style={{ margin: 0 }}>Resumen</div>
-        <div className="seg">
-          <button className={range === 'dia' ? 'on' : ''} onClick={() => setRange('dia')}>Hoy</button>
-          <button className={range === 'semana' ? 'on' : ''} onClick={() => setRange('semana')}>Semana</button>
-        </div>
-      </div>
-      <div className="kpis">
-        <div className="card li"><span className="small mute">Ingresos confirmados</span><span className="big">{clp(sm.income)}</span></div>
-        <div className="card"><span className="small mute">Por cobrar en agenda</span><span className="big">{clp(sm.due)}</span></div>
-        <div className="card"><span className="small mute">Sesiones</span><span className="big">{sm.sessions.length}</span></div>
-        <div className="card"><span className="small mute">Esperando abono</span><span className="big">{sm.pendingDeposits.length}</span></div>
-      </div>
-
-      <Link to="/anio" className="card tap li" style={{ textDecoration: 'none', marginTop: 12 }}>
-        <b>Tu año en números →</b><span className="small mute">Agenda, ingresos por mes y clientes que volvieron.</span>
-      </Link>
-
       <div className="sec">{p.hoy}</div>
       {todays.length === 0 ? <div className="card line empty">Nada agendado para hoy.</div> : (
         <div className="stack">
@@ -107,7 +89,23 @@ export default function Hoy() {
         </div>
       )}
 
-      <Ad slot="hoy-1" />
+      <div className="row between" style={{ marginTop: 26, marginBottom: 10 }}>
+        <div className="sec" style={{ margin: 0 }}>Resumen</div>
+        <div className="seg" role="group" tabIndex={0} aria-label="Filtro">
+          <button className={range === 'dia' ? 'on' : ''} onClick={() => setRange('dia')}>Hoy</button>
+          <button className={range === 'semana' ? 'on' : ''} onClick={() => setRange('semana')}>Semana</button>
+        </div>
+      </div>
+      <div className="kpis">
+        <div className="card li"><span className="small mute">Ingresos confirmados</span><span className="big">{clp(sm.income)}</span></div>
+        <div className="card"><span className="small mute">Por cobrar en agenda</span><span className="big">{clp(sm.due)}</span></div>
+        <div className="card"><span className="small mute">Sesiones</span><span className="big">{sm.sessions.length}</span></div>
+        <div className="card"><span className="small mute">Esperando abono</span><span className="big">{sm.pendingDeposits.length}</span></div>
+      </div>
+
+      <Link to="/anio" className="card tap li" style={{ textDecoration: 'none', marginTop: 12 }}>
+        <b>Tu año en números →</b><span className="small mute">Agenda, ingresos por mes y clientes que volvieron.</span>
+      </Link>
 
       <div className="sec">Avisos que salieron solos</div>
       <div className="card">
@@ -119,6 +117,8 @@ export default function Hoy() {
             </div>
           ))}
       </div>
+
+      <Ad slot="hoy-1" />
 
       {confirm && <ConfirmSheet booking={confirm.b} kind={confirm.kind} noticeId={confirm.notice} onClose={() => setConfirm(null)} />}
       {edit && <BookingSheet booking={edit} onClose={() => setEdit(null)} />}

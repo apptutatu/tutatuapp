@@ -20,6 +20,7 @@ const SEGS: { k: Segment | 'todos'; t: string }[] = [
 export function Sellos({ n, goal }: { n: number; goal: number }) {
   return <div className="stamps" role="img" aria-label={`${Math.min(n, goal)} de ${goal} sellos`}>{Array.from({ length: goal }, (_, i) => <i key={i} className={i < Math.min(n, goal) ? 'on' : ''} />)}</div>
 }
+const PILA = 6 // tarjetas visibles antes de abrir la pila
 const ultimaVez = (c: Client) => {
   const d = c.lastVisit ?? c.createdAt
   const dias = Math.floor((Date.now() - new Date(d).getTime()) / 86400000)
@@ -45,6 +46,7 @@ export default function Clientes() {
   const [seg, setSeg] = useState<Segment | 'todos'>('todos')
   const [q, setQ] = useState('')
   const [camp, setCamp] = useState(false)
+  const [abierta, setAbierta] = useState(false)
   if (!db) return null
   const list = db.clients
     .filter((c) => seg === 'todos' || segmentOf(c) === seg)
@@ -59,12 +61,13 @@ export default function Clientes() {
       </div>
       <p className="small mute" style={{ marginTop: 6 }}>{db.clients.filter((c) => c.consentReminders).length} reciben tus avisos. Cada cliente que se une queda guardado como una tarjeta.</p>
       <input style={{ marginTop: 14 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar cliente" />
-      <div className="seg" style={{ margin: '12px 0' }}>{SEGS.map((s) => <button key={s.k} className={seg === s.k ? 'on' : ''} onClick={() => setSeg(s.k)}>{s.t}</button>)}</div>
+      <div className="seg" role="group" tabIndex={0} aria-label="Filtro" style={{ margin: '12px 0' }}>{SEGS.map((s) => <button key={s.k} className={seg === s.k ? 'on' : ''} onClick={() => setSeg(s.k)}>{s.t}</button>)}</div>
       <button className="btn or full" onClick={() => setCamp(true)}>Enviar aviso a {SEGS.find((s) => s.k === seg)!.t.toLowerCase()}</button>
       <div className="sec">{list.length} {list.length === 1 ? 'cliente' : 'clientes'}</div>
       {db.clients.length === 0 ? <GrupoVacio /> : list.length === 0 ? <div className="card line empty">Nadie en este grupo.</div> : (
-        <div className="wstack">
-          {list.map((c, i) => (
+        <>
+        <div className={`wstack ${abierta ? 'abierta' : ''}`}>
+          {(abierta ? list : list.slice(0, PILA)).map((c, i) => (
             <Link key={c.id} to={`/clientes/${c.id}`} className={`wc g${(i % 5) + 1}`} style={{ zIndex: i }}>
               <div className="wc-top"><span className="wc-name">{c.name}</span><span className="wc-sub">{ultimaVez(c)}</span></div>
               <div className="row between" style={{ alignItems: 'flex-end' }}>
@@ -74,6 +77,8 @@ export default function Clientes() {
             </Link>
           ))}
         </div>
+        {list.length > PILA && <button className="btn ghost full" style={{ marginTop: 14 }} aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>{abierta ? 'Juntar las tarjetas' : `Ver las ${list.length} tarjetas`}</button>}
+        </>
       )}
       {camp && <CampaignSheet seg={seg} onClose={() => setCamp(false)} />}
     </main>

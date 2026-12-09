@@ -238,3 +238,26 @@ details.faq p{margin-top:8px;color:var(--mute);font-size:14px}
 .app.auth.bienvenida{position:relative;overflow:hidden}
 .flecha{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bone);display:grid;place-items:center;flex:none}
 @media (min-width:980px){.wstack{max-width:440px}.wc.big-card{max-width:440px}}
+
+/* ---------- Revisión de accesibilidad y rendimiento ---------- */
+.tiny{font-size:12px}
+.card.or .mute,.card.li .mute,.card.bone .mute{color:rgba(20,18,23,.85)}
+.wc .wc-sub{opacity:.9}
+input,textarea,select{border-color:rgba(244,241,234,.4)}
+input.switch{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.45)}
+input.switch:checked{background:var(--li);box-shadow:none}
+input.switch::after{background:rgba(244,241,234,.85)}
+input.switch:checked::after{background:var(--ink)}
+.btn.sm{min-height:44px}
+.seg button{min-height:44px}
+.seg:focus-visible{outline:3px solid var(--li);outline-offset:2px;border-radius:12px}
+/* El desenfoque solo donde se nota: menú, hojas y avisos. En celulares simples las tarjetas quedan más livianas. */
+.card,.list,.btn.ghost,.back,.pill,.av,.bell,.seg button{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){
+  body{background:var(--ink)}
+  .card,.list,.btn.ghost,.back,.bell,input,textarea,select{background:var(--ink2)}
+  .nav,.sheet,.offline{background:var(--ink2);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.wstack.abierta .wc+.wc{margin-top:-64px}
+.wstack.abierta .wc{height:150px}
+.seg button{flex:none}
