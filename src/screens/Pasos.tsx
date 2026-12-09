@@ -62,7 +62,7 @@ export default function Pasos({ onDone }: { onDone: () => void }) {
         })
       } else {
         const { data: u } = await supabase!.auth.getUser()
-        const { error } = await supabase!.from('artists').insert({ owner: u.user!.id, ...datos, oficio, auto, reward_text: p.premio })
+        const { error } = await supabase!.from('artists').insert({ owner: u.user!.id, ...datos, oficio, auto, reward_text: p.premio, marca: BRAND.id })
         if (error) {
           if (error.code === '23505' || error.message.includes('slug')) { setErr('Ese link ya lo usa otra persona. Prueba otro.'); setPaso(2) } else setErr(error.message)
           return
