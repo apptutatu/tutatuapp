@@ -105,7 +105,7 @@ export default function Entrar({ onDemo }: { onDemo?: (a: 'crear' | 'entrar') =>
       <div className="stack" style={{ gap: 26, paddingTop: 24 }}>
         <div className="row" style={{ gap: 12, color: 'var(--or)' }}><Mark size={46} /><Wordmark className="wm" height={24} /></div>
         <h1 className="auth-hero">{lemaDe().split(BRAND.frase)[0]}<br /><span style={{ color: 'var(--or)' }}>{BRAND.frase}</span></h1>
-        <p className="mute">¿Sientes que si no pagas anuncios, tu perfil no se muestra? Con {BRAND.name} tus cotizaciones quedan anotadas y tus clientes reciben tus avisos directo en su celular.</p>
+        <p className="mute">¿Sientes que si no pagas anuncios, tu perfil no se muestra? Con {BRAND.name} tienes tus cotizaciones en orden y tus clientes reciben tus avisos directo en su celular.</p>
       </div>
       <div className="card li" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div className="av" style={{ background: 'var(--ink)', color: 'var(--li)' }}>IA</div>
