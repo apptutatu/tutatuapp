@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { demoStore, demoJoin } from '../data/demoStore'
+import { demoStore, demoJoin, demoPreferencias } from '../data/demoStore'
 import { Mark, Wordmark } from '../brand/Logo'
 import { I } from '../components/Icons'
 import { waLink } from '../lib/format'
@@ -16,7 +16,7 @@ interface PubArtist { slug: string; name: string; studio: string; city: string; 
 export default function Publico() {
   const { slug = '' } = useParams()
   const [a, setA] = useState<PubArtist | null | 'loading'>('loading')
-  const [step, setStep] = useState<'home' | 'save' | 'saved'>('home')
+  const [step, setStep] = useState<'home' | 'save' | 'saved' | 'avisos' | 'fuera'>('home')
   const [f, setF] = useState({ name: '', phone: '', rem: true, promo: false })
   const [err, setErr] = useState('')
   const [walletToken, setWalletToken] = useState<string | null>(null)
@@ -105,7 +105,28 @@ export default function Publico() {
         <button className="btn gw full" disabled={busy} onClick={saveWallet}>Guardar en Google Wallet</button>
         {walletMsg && <p className="small mute">{walletMsg}</p>}
         <p className="tiny mute" style={{ textAlign: 'center' }}>Apple Wallet llega pronto. Mientras tanto, en iPhone los avisos te llegan por WhatsApp si {a.name} lo tiene activado.</p>
+        <button className="btn ghost full" onClick={() => setStep('avisos')}>Elegir qué avisos recibo</button>
         <a className="btn wa full" href={quote} target="_blank" rel="noreferrer">{I.wa} Cotizar ahora</a>
+      </div>}
+
+      {step === 'avisos' && <div className="stack" style={{ marginTop: 14 }}>
+        <h2>Tus avisos de {a.name}</h2>
+        <p className="small mute">Elige qué quieres recibir en tu tarjeta. Puedes cambiarlo cuando quieras.</p>
+        <div className="list">
+          <label className="item toggle-row" style={{ cursor: 'pointer' }}><span className="grow"><span className="t">Cuidados y recordatorio de tu cita</span><span className="s">Después de cada sesión y el día antes</span></span><input type="checkbox" className="switch" checked={f.rem} onChange={(e) => setF({ ...f, rem: e.target.checked })} /></label>
+          <label className="item toggle-row" style={{ cursor: 'pointer' }}><span className="grow"><span className="t">Cupos libres y descuentos</span><span className="s">De vez en cuando</span></span><input type="checkbox" className="switch" checked={f.promo} onChange={(e) => setF({ ...f, promo: e.target.checked })} /></label>
+        </div>
+        <button className="btn or full" onClick={() => { if (!supabase) demoPreferencias(f.phone.replace(/\D/g, ''), f.rem, f.promo); setStep('saved') }}>Guardar</button>
+        <div className="card" style={{ marginTop: 10 }}>
+          <b className="small">Salir del grupo</b>
+          <span className="small mute">Dejas de recibir todos los avisos y tu tarjeta queda sin novedades. {a.name} puede seguir escribiéndote por WhatsApp como siempre.</span>
+          <button className="btn ghost full" style={{ color: 'var(--bad)' }} onClick={() => { if (!supabase) demoPreferencias(f.phone.replace(/\D/g, ''), false, false, true); setF({ ...f, rem: false, promo: false }); setStep('fuera') }}>Salir del grupo</button>
+        </div>
+      </div>}
+
+      {step === 'fuera' && <div className="stack" style={{ marginTop: 14 }}>
+        <div className="card"><h2>Listo, saliste del grupo</h2><span className="small mute">Ya no te llegarán avisos de {a.name}. Si cambias de idea, vuelve a unirte desde su link.</span></div>
+        <button className="btn ghost full" onClick={() => setStep('save')}>Volver a unirme</button>
       </div>}
     </main>
   )

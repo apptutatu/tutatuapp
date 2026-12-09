@@ -15,6 +15,9 @@ import Anio from './screens/Anio'
 import Publico from './screens/Publico'
 import Entrar, { NuevaClave } from './screens/Entrar'
 import Pasos from './screens/Pasos'
+import Notificaciones from './screens/Notificaciones'
+import { WhatsApp, Planes, Pagar, PagoListo, Cuenta, EliminarCuenta, Ayuda } from './screens/Cuenta'
+import { SinInternet } from './components/SinInternet'
 import { demoSesion, setDemoSesion } from './data/demoSesion'
 import ElegirOficio from './screens/ElegirOficio'
 import { demoPideOficio } from './data/demoStore'
@@ -40,9 +43,18 @@ function ArtistApp() {
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/asistente" element={<Asistente />} />
         <Route path="/anio" element={<Anio />} />
+        <Route path="/notificaciones" element={<Notificaciones />} />
+        <Route path="/whatsapp" element={<WhatsApp />} />
+        <Route path="/planes" element={<Planes />} />
+        <Route path="/pagar/:plan" element={<Pagar />} />
+        <Route path="/pago-listo/:plan" element={<PagoListo />} />
+        <Route path="/cuenta" element={<Cuenta />} />
+        <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
+        <Route path="/ayuda" element={<Ayuda />} />
         <Route path="*" element={<Hoy />} />
       </Routes>
       <Nav />
+      <SinInternet />
     </>
   )
 }

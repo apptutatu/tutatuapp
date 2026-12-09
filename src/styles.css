@@ -171,3 +171,70 @@ input.switch:checked::after{left:24px;background:var(--ink)}
 .aviso-correo{flex:1;align-content:center;justify-items:center;text-align:center;gap:18px}
 .icono-correo{width:96px;height:96px;border-radius:28px;background:var(--li);color:var(--ink);display:grid;place-items:center}
 @media (min-width:980px){.app.auth{max-width:440px}}
+
+/* ---------- Estilo glass: gradientes con los colores de la marca ---------- */
+:root{--glass:rgba(244,241,234,.06);--glass2:rgba(244,241,234,.1);--line:rgba(244,241,234,.12);--blur:blur(22px)}
+body{background:radial-gradient(120% 55% at 110% -8%,color-mix(in srgb,var(--or) 50%,transparent),transparent 60%) fixed,radial-gradient(80% 45% at -15% 108%,color-mix(in srgb,var(--li) 20%,transparent),transparent 60%) fixed,var(--ink)}
+.card{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:26px}
+.card.or{background:linear-gradient(140deg,var(--or) 10%,var(--or) 45%,var(--li) 150%);border-color:rgba(244,241,234,.35)}
+.card.li{background:linear-gradient(140deg,var(--li) 0%,var(--bone) 130%);border-color:rgba(244,241,234,.5)}
+.card.bone{background:linear-gradient(160deg,var(--bone) 30%,var(--li) 160%)}
+.card.line{background:transparent;border:1.5px dashed var(--line)}
+.list{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:26px;gap:0}
+.item{background:transparent}
+.item+.item{border-top:1px solid rgba(244,241,234,.08)}
+.btn.or{background:linear-gradient(120deg,var(--or) 30%,var(--li) 170%)}
+.btn.ghost{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(244,241,234,.2)}
+input,textarea,select{background:var(--glass);border:1px solid rgba(244,241,234,.16)}
+input:focus,textarea:focus,select:focus{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 20%,transparent)}
+input.switch{border:0}
+.big{font-weight:300;letter-spacing:-.04em}
+.thin{font-family:Unbounded,sans-serif;font-weight:300;letter-spacing:-.04em;line-height:.98}
+.pill{background:var(--glass2);border:1px solid var(--line)}
+.pill.or,.pill.li,.pill.ok,.pill.bad{border-color:transparent}
+.av{background:var(--glass2);border:1px solid var(--line)}
+.av.or{background:linear-gradient(140deg,var(--or),var(--li) 160%);border:0}.av.li{background:linear-gradient(140deg,var(--li),var(--bone) 150%);border:0}
+.nav{background:rgba(31,28,36,.7);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--line)}
+.nav a.active{background:linear-gradient(120deg,var(--or) 30%,var(--li) 170%)}
+.seg button{background:var(--glass2);border:1px solid var(--line)}
+.seg button.on{background:var(--bone);border-color:transparent}
+.sheet{background:rgba(31,28,36,.92);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border:1px solid var(--line);border-bottom:0}
+.back{background:var(--glass2);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);color:var(--bone)}
+.bell .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--or)}
+@media (min-width:980px){.nav{border-width:0 1px 0 0}}
+
+/* Clientes como tarjetas de billetera */
+.wstack{display:flex;flex-direction:column}
+.wstack .wc+.wc{margin-top:-118px}
+.wc{position:relative;height:190px;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);text-decoration:none;border:1px solid rgba(244,241,234,.35);box-shadow:0 -8px 24px rgba(20,18,23,.35);overflow:hidden;transition:transform .15s}
+.wc:active{transform:translateY(-4px)}
+.wc .wc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wc .wc-name{font:700 17px Unbounded,sans-serif;letter-spacing:-.02em;line-height:1.15}
+.wc .wc-sub{font-size:12px;font-weight:700;opacity:.75}
+.wc.g1{background:linear-gradient(135deg,var(--or) 0%,var(--or) 35%,var(--li) 140%)}
+.wc.g2{background:linear-gradient(135deg,var(--li) 0%,var(--bone) 120%)}
+.wc.g3{background:linear-gradient(135deg,var(--bone) 0%,var(--bone) 40%,var(--or) 170%)}
+.wc.g4{background:linear-gradient(135deg,var(--ink3) 0%,var(--ink) 60%,var(--or) 190%);color:var(--bone);border-color:var(--line)}
+.wc.g5{background:linear-gradient(135deg,var(--or) -20%,var(--bone) 110%)}
+.wc .stamps{gap:6px}
+.wc .stamps i{width:16px;height:16px;border:1.5px solid currentColor;border-style:solid}
+.wc.big-card{height:auto;min-height:200px;gap:16px}
+.orb{position:absolute;border-radius:50%;pointer-events:none}
+.offline{position:fixed;inset:0;z-index:80;background:rgba(20,18,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;padding:24px}
+.offline>div{max-width:380px;display:grid;gap:16px;justify-items:center;text-align:center}
+details.faq{border-top:1px solid rgba(244,241,234,.08);padding:14px 16px}
+details.faq:first-child{border-top:0}
+details.faq summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.faq summary::after{content:"+";color:var(--mute)}
+details.faq[open] summary::after{content:"−"}
+details.faq p{margin-top:8px;color:var(--mute);font-size:14px}
+.dot-new{width:9px;height:9px;border-radius:50%;background:var(--or)}
+.wallet-card{background:linear-gradient(150deg,var(--or) 0%,var(--or) 35%,var(--li) 150%);border:1px solid rgba(244,241,234,.4);border-radius:26px;color:var(--ink)}
+.wallet-logo{background:var(--ink)}
+.wallet-count{color:var(--ink);font-weight:300}
+.wallet-card .stamps{color:var(--ink)!important}
+.wallet-notif{background:rgba(244,241,234,.9);color:var(--ink)}
+.app.auth.bienvenida{position:relative;overflow:hidden}
+.flecha{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bone);display:grid;place-items:center;flex:none}
+@media (min-width:980px){.wstack{max-width:440px}.wc.big-card{max-width:440px}}

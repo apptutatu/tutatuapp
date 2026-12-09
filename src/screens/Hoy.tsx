@@ -9,6 +9,8 @@ import { lemaDe, BRAND } from '../brand/brand'
 import { palabras } from '../lib/oficios'
 import { addDays, clp, dayOf, timeAgo, todayISO, whenText } from '../lib/format'
 import type { Booking, Notice } from '../lib/types'
+import { sinLeer } from '../lib/vistos'
+import { GrupoVacio } from './Clientes'
 
 export default function Hoy() {
   const { db } = useApp()
@@ -23,6 +25,7 @@ export default function Hoy() {
   const sm = summary(db, from, to)
   const todays = db.bookings.filter((b) => b.date === t && b.status === 'agendado').sort((a, b) => (a.hour ?? '').localeCompare(b.hour ?? ''))
   const name = (id: string) => db.clients.find((c) => c.id === id)?.name ?? 'Cliente'
+  const nuevas = sinLeer(db.notices)
   const autos = db.reminders.filter((r) => r.status === 'enviado' || (r.status === 'programado' && dayOf(r.sendAt) <= t)).slice(-4).reverse()
 
   const act = (n: Notice) => {
@@ -34,15 +37,31 @@ export default function Hoy() {
 
   return (
     <main className="app">
-      <Top right={<Link to="/asistente" className="btn ghost sm" aria-label="Asistente">✦</Link>} />
+      <Top right={<>
+        <Link to="/asistente" className="bell" aria-label="Asistente">✦</Link>
+        <Link to="/notificaciones" className="bell" aria-label={nuevas ? `Notificaciones, ${nuevas} nuevas` : 'Notificaciones'}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+          {nuevas > 0 && <span className="dot" />}
+        </Link>
+      </>} />
       <h1>Hola, {db.artist.name} 👋</h1>
       <p className="mute" style={{ marginTop: 6 }}>{lemaDe(db?.artist.oficio)}</p>
+      {db.clients.length === 0 && <>
+        <div style={{ marginTop: 18 }}><GrupoVacio /></div>
+        <div className="sec">Para partir</div>
+        <div className="list">
+          <Link to="/perfil" className="item" style={{ textDecoration: 'none' }}><span className="av li" style={{ width: 32, height: 32, fontSize: 13 }}>✓</span><span className="grow"><span className="t">Crea tu cuenta y tu link</span><span className="s">Listo</span></span></Link>
+          <Link to="/whatsapp" className="item" style={{ textDecoration: 'none' }}><span className="av" style={{ width: 32, height: 32, fontSize: 13 }}>2</span><span className="grow"><span className="t">Conecta tu WhatsApp Business</span><span className="s">Para que la IA arme las fichas</span></span></Link>
+          <Link to="/perfil" className="item" style={{ textDecoration: 'none' }}><span className="av" style={{ width: 32, height: 32, fontSize: 13 }}>3</span><span className="grow"><span className="t">Manda tu link a quienes ya {p.hice.replace(/é$/, 'aste').replace(/í$/, 'iste')}</span><span className="s">Con un mensaje que escribes tú</span></span></Link>
+          <Link to="/perfil#avisos" className="item" style={{ textDecoration: 'none' }}><span className="av" style={{ width: 32, height: 32, fontSize: 13 }}>4</span><span className="grow"><span className="t">Revisa tus avisos</span><span className="s">Los escribes tú</span></span></Link>
+        </div>
+      </>}
 
       {sm.notices.length > 0 && <>
         <div className="sec">Necesita tu toque</div>
         <div className="stack">
-          {sm.notices.map((n) => n.action?.kind === 'ver_chat'
-            ? <Link key={n.id} to={`/chats/${db.conversations.find((c) => c.id === n.action!.refId)?.clientId ?? ''}`} className="card tap" style={{ textDecoration: 'none' }}>
+          {sm.notices.map((n) => n.action?.kind === 'ver_chat' || n.action?.kind === 'ver_cliente'
+            ? <Link key={n.id} to={n.action.kind === 'ver_cliente' ? `/clientes/${n.action.refId}` : `/chats/${db.conversations.find((c) => c.id === n.action!.refId)?.clientId ?? ''}`} className="card tap" style={{ textDecoration: 'none' }}>
                 <div className="row between"><b>{n.title}</b><span className="tiny mute">{timeAgo(n.at)}</span></div>
                 <p className="small mute">{n.body}</p>
               </Link>

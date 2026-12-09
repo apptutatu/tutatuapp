@@ -8,13 +8,37 @@ import { BookingSheet, StatusPill } from '../components/BookingSheets'
 import { campaignEligible, CAMPAIGN_MIN_DAYS, segmentOf } from '../lib/engine'
 import { WA_PROMO } from '../lib/costos'
 import { clp, initials, prettyDate, waLink, whenText, todayISO } from '../lib/format'
-import type { Booking, Segment } from '../lib/types'
+import type { Booking, Client, Segment } from '../lib/types'
 import { palabras } from '../lib/oficios'
 
 const SEGS: { k: Segment | 'todos'; t: string }[] = [
   { k: 'todos', t: 'Todos' }, { k: 'nuevo', t: 'Nuevos' }, { k: 'activo', t: 'Activos' },
   { k: 'frecuente', t: 'Frecuentes' }, { k: 'vip', t: 'VIP' }, { k: 'dormido', t: 'Dormidos' },
 ]
+
+/** Sellos de la tarjeta, como en la billetera. */
+export function Sellos({ n, goal }: { n: number; goal: number }) {
+  return <div className="stamps" role="img" aria-label={`${Math.min(n, goal)} de ${goal} sellos`}>{Array.from({ length: goal }, (_, i) => <i key={i} className={i < Math.min(n, goal) ? 'on' : ''} />)}</div>
+}
+const ultimaVez = (c: Client) => {
+  const d = c.lastVisit ?? c.createdAt
+  const dias = Math.floor((Date.now() - new Date(d).getTime()) / 86400000)
+  if (!c.lastVisit && dias < 3) return 'Nuevo'
+  if (dias < 30) return 'Este mes'
+  const m = Math.round(dias / 30)
+  return m === 1 ? 'Hace 1 mes' : `Hace ${m} meses`
+}
+
+/** Grupo vacío: invitación a compartir el QR. */
+export function GrupoVacio() {
+  return (
+    <div className="card or" style={{ gap: 12, padding: 22 }}>
+      <h2>Tu grupo está listo</h2>
+      <p className="small">Aún no se une nadie. Comparte tu QR o tu link y tus clientes aparecen aquí solos, con su tarjeta.</p>
+      <Link to="/perfil" className="btn ink sm" style={{ justifySelf: 'start' }}>Compartir mi QR</Link>
+    </div>
+  )
+}
 
 export default function Clientes() {
   const { db } = useApp()
@@ -29,22 +53,24 @@ export default function Clientes() {
   return (
     <main className="app">
       <Top />
-      <h1>Tu grupo de clientes</h1>
-      <div className="kpis" style={{ marginTop: 14 }}>
-        <div className="card"><span className="small mute">Clientes</span><span className="big">{db.clients.length}</span></div>
-        <div className="card li"><span className="small mute">Reciben tus avisos</span><span className="big">{db.clients.filter((c) => c.consentReminders).length}</span></div>
+      <div className="row between" style={{ alignItems: 'flex-end' }}>
+        <div><span className="small mute">Tu grupo</span><h1>Clientes</h1></div>
+        <span className="thin" style={{ fontSize: 52 }}>{db.clients.length}</span>
       </div>
+      <p className="small mute" style={{ marginTop: 6 }}>{db.clients.filter((c) => c.consentReminders).length} reciben tus avisos. Cada cliente que se une queda guardado como una tarjeta.</p>
       <input style={{ marginTop: 14 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar cliente" />
       <div className="seg" style={{ margin: '12px 0' }}>{SEGS.map((s) => <button key={s.k} className={seg === s.k ? 'on' : ''} onClick={() => setSeg(s.k)}>{s.t}</button>)}</div>
       <button className="btn or full" onClick={() => setCamp(true)}>Enviar aviso a {SEGS.find((s) => s.k === seg)!.t.toLowerCase()}</button>
       <div className="sec">{list.length} {list.length === 1 ? 'cliente' : 'clientes'}</div>
-      {list.length === 0 ? <div className="card line empty">Nadie en este grupo.</div> : (
-        <div className="list">
-          {list.map((c) => (
-            <Link key={c.id} to={`/clientes/${c.id}`} className="item" style={{ textDecoration: 'none' }}>
-              <span className="av">{initials(c.name)}</span>
-              <span className="grow"><span className="t">{c.name}</span><span className="s">{c.sessions} sesiones · {clp(c.totalSpent)} · {c.stamps}/{db.artist.stampsForReward} sellos</span></span>
-              <span className="pill">{segmentOf(c)}</span>
+      {db.clients.length === 0 ? <GrupoVacio /> : list.length === 0 ? <div className="card line empty">Nadie en este grupo.</div> : (
+        <div className="wstack">
+          {list.map((c, i) => (
+            <Link key={c.id} to={`/clientes/${c.id}`} className={`wc g${(i % 5) + 1}`} style={{ zIndex: i }}>
+              <div className="wc-top"><span className="wc-name">{c.name}</span><span className="wc-sub">{ultimaVez(c)}</span></div>
+              <div className="row between" style={{ alignItems: 'flex-end' }}>
+                <span className="wc-sub">{c.sessions} {c.sessions === 1 ? palabras(db.artist.oficio).servicio : palabras(db.artist.oficio).servicios} · {clp(c.totalSpent)}</span>
+                <Sellos n={c.stamps} goal={db.artist.stampsForReward} />
+              </div>
             </Link>
           ))}
         </div>
@@ -85,19 +111,19 @@ export function ClienteDetail() {
   const bs = db.bookings.filter((b) => b.clientId === c.id).reverse()
   const rs = db.reminders.filter((r) => r.clientId === c.id).slice(-6).reverse()
   const goal = db.artist.stampsForReward
+  const nuevo = c.source === 'qr' && Date.now() - new Date(c.createdAt).getTime() < 3 * 86400000
   return (
     <main className="app">
       <div className="top"><Link to="/clientes" className="btn ghost sm">{I.back} Clientes</Link><Link to={`/chats/${c.id}`} className="btn ghost sm">Chat</Link></div>
-      <div className="row"><span className="av or" style={{ width: 60, height: 60, fontSize: 20 }}>{initials(c.name)}</span><div><h1 style={{ fontSize: 26 }}>{c.name}</h1><span className="pill">{segmentOf(c)}</span></div></div>
-      <div className="card or" style={{ marginTop: 16 }}>
-        <div className="row between"><b>Tarjeta de sellos</b><span className="small">{c.stamps}/{goal}</span></div>
-        <div className="stamps">{Array.from({ length: goal }, (_, i) => <i key={i} className={i < Math.min(c.stamps, goal) ? 'on' : ''} />)}</div>
-        <span className="small mute">Premio: {db.artist.rewardText}</span>
+      <div className="wc g1 big-card">
+        <div className="wc-top"><span className="wc-name" style={{ fontSize: 22 }}>{c.name}</span><span className="wc-sub">{nuevo ? 'Nuevo en tu grupo' : `Desde ${new Date(c.createdAt).toLocaleDateString('es-CL', { month: 'short', year: 'numeric' })}`}</span></div>
+        <div className="row" style={{ gap: 26 }}>
+          <div><span className="wc-sub">{palabras(db.artist.oficio).Servicios}</span><div className="thin" style={{ fontSize: 32 }}>{c.sessions}</div></div>
+          <div><span className="wc-sub">Pagó</span><div className="thin" style={{ fontSize: 32 }}>{clp(c.totalSpent)}</div></div>
+        </div>
+        <div className="row between" style={{ alignItems: 'flex-end' }}><span className="wc-sub">{Math.min(c.stamps, goal)} de {goal} sellos · {db.artist.rewardText}</span><Sellos n={c.stamps} goal={goal} /></div>
       </div>
-      <div className="kpis" style={{ marginTop: 12 }}>
-        <div className="card"><span className="small mute">Gastado</span><span className="big">{clp(c.totalSpent)}</span></div>
-        <div className="card"><span className="small mute">Sesiones</span><span className="big">{c.sessions}</span></div>
-      </div>
+      {nuevo && <div className="card" style={{ marginTop: 12, borderColor: 'var(--li)' }}><b className="small" style={{ color: 'var(--li)' }}>Su ficha se creó sola</b><span className="small mute">Se unió con tu QR. No anotas nada: cuando te escriba, la IA suma sus {palabras(db.artist.oficio).servicios} aquí.</span></div>}
       {c.phone && <a className="btn wa full" style={{ marginTop: 12 }} href={waLink(c.phone)} target="_blank" rel="noreferrer">{I.wa} Abrir en WhatsApp</a>}
 
       <div className="sec">Permisos</div>

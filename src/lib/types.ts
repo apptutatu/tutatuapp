@@ -19,6 +19,7 @@ export interface Artist {
   rewardText: string // ej: "20% en tu próximo tatuaje"
   auto: AutoMessages // cuándo se mandan mensajes automáticos (los elige el tatuador)
   oficio?: Oficio // sin oficio = tatuaje
+  waConectado?: boolean // demo: WhatsApp Business conectado (en la versión real lo dice la conexión con Meta)
 }
 
 /**
@@ -144,7 +145,7 @@ export interface Notice {
   at: string
   title: string
   body: string
-  action?: { kind: 'confirmar_abono' | 'confirmar_pago' | 'ver_chat'; refId: string }
+  action?: { kind: 'confirmar_abono' | 'confirmar_pago' | 'ver_chat' | 'ver_cliente'; refId: string }
   done?: boolean
 }
 

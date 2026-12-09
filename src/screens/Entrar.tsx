@@ -101,21 +101,22 @@ export default function Entrar({ onDemo }: { onDemo?: (a: 'crear' | 'entrar') =>
   const Demo = () => onDemo ? <p className="tiny" style={{ color: 'var(--li)' }}>Esto es una demo: cualquier botón te deja entrar con datos de ejemplo.</p> : null
 
   if (vista === 'bienvenida') return (
-    <main className="app auth" style={{ justifyContent: 'space-between' }}>
-      <div className="stack" style={{ gap: 26, paddingTop: 24 }}>
-        <div className="row" style={{ gap: 12, color: 'var(--or)' }}><Mark size={46} /><Wordmark className="wm" height={24} /></div>
-        <h1 className="auth-hero">{lemaDe().split(BRAND.frase)[0]}<br /><span style={{ color: 'var(--or)' }}>{BRAND.frase}</span></h1>
+    <main className="app auth bienvenida" style={{ justifyContent: 'space-between' }}>
+      <div className="orb" aria-hidden="true" style={{ width: 340, height: 340, right: -150, top: -40, background: 'radial-gradient(circle at 40% 40%, var(--li) 0%, var(--or) 45%, transparent 72%)', filter: 'blur(18px)' }} />
+      <svg aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+        <path d="M-20 520 C 120 380, 220 640, 420 300" fill="none" stroke="rgba(244,241,234,.3)" strokeWidth="1" />
+        <path d="M-20 560 C 140 420, 260 700, 420 360" fill="none" stroke="rgba(244,241,234,.15)" strokeWidth="1" />
+      </svg>
+      <div className="row" style={{ gap: 12, color: 'var(--or)', position: 'relative', paddingTop: 8 }}><Mark size={40} /><Wordmark className="wm" height={20} /></div>
+      <div className="stack" style={{ gap: 18, position: 'relative' }}>
+        <h1 className="thin auth-hero" style={{ fontSize: 'clamp(38px, 11vw, 52px)' }}>{lemaDe().split(BRAND.frase)[0]}<br /><span style={{ fontWeight: 700, color: 'var(--or)' }}>{BRAND.frase}</span></h1>
         <p className="mute">¿Sientes que si no pagas anuncios, tu perfil no se muestra? Con {BRAND.name} tienes tus cotizaciones en orden y tus clientes reciben tus avisos directo en su celular.</p>
       </div>
-      <div className="card li" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div className="av" style={{ background: 'var(--ink)', color: 'var(--li)' }}>IA</div>
-        <b className="small">La IA nunca habla por ti: solo lee el chat y anota.</b>
-      </div>
-      <div className="stack" style={{ gap: 10 }}>
+      <div className="stack" style={{ gap: 10, position: 'relative' }}>
         <Demo />
-        <button className="btn or full" onClick={() => ir('crear')}>Crear cuenta gratis</button>
+        <button className="btn or full" style={{ justifyContent: 'space-between', paddingLeft: 24 }} onClick={() => ir('crear')}>Crear cuenta gratis <span className="flecha" aria-hidden="true">→</span></button>
         <button className="btn ghost full" onClick={() => ir('entrar')}>Ya tengo cuenta</button>
-        <p className="tiny mute" style={{ textAlign: 'center' }}>Al seguir aceptas los Términos y la Política de privacidad.</p>
+        <p className="tiny mute" style={{ textAlign: 'center' }}>La IA nunca habla por ti: solo lee el chat y anota. Al seguir aceptas los Términos y la Política de privacidad.</p>
       </div>
     </main>
   )

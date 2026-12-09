@@ -88,7 +88,7 @@ export function demoJoin(name: string, phone: string, rem: boolean, promo: boole
       c = { id: uid(), name, phone, createdAt: new Date().toISOString(), stamps: 0, totalSpent: 0, sessions: 0, consentReminders: rem, consentPromos: promo, source: 'qr' }
       db.clients.push(c)
     } else { c.consentReminders = rem; c.consentPromos = promo }
-    db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `${name} te guardó desde tu QR`, body: 'Ya le van a llegar tus recordatorios sin que hagas nada.' })
+    db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `${name} se unió a tu grupo`, body: 'Con tu QR. Su ficha y su tarjeta ya están listas.', action: { kind: 'ver_cliente', refId: c.id } })
   })
 }
 
@@ -98,3 +98,14 @@ export function demoPideOficio() {
   try { return !localStorage.getItem(ELEGIDO) } catch { return false }
 }
 export type { Oficio }
+
+/** Modo demo: el cliente elige qué avisos recibe, o sale del grupo. */
+export function demoPreferencias(phone: string, rem: boolean, promo: boolean, salir = false) {
+  return commit((db) => {
+    const c = db.clients.find((x) => x.phone === phone)
+    if (!c) return
+    c.consentReminders = salir ? false : rem
+    c.consentPromos = salir ? false : promo
+    if (salir) db.notices.unshift({ id: uid(), at: new Date().toISOString(), title: `${c.name} dejó de recibir avisos`, body: 'Lo pidió desde su tarjeta. Su ficha se mantiene.', action: { kind: 'ver_cliente', refId: c.id } })
+  })
+}

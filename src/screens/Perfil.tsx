@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { nombrePlan } from './Cuenta'
 import QRCode from 'qrcode'
 import { useApp } from '../state'
 import { Top } from '../components/Top'
 import { supabase, PUBLIC_URL } from '../lib/supabase'
 import { clp } from '../lib/format'
-import type { Plan } from '../lib/types'
 import { AutoMessagesSettings } from '../components/AutoMessages'
 import { WalletCard } from '../components/WalletCard'
 import { autoOf } from '../lib/engine'
@@ -13,12 +14,6 @@ import { OFICIOS, OFICIOS_MIMO, type Oficio } from '../lib/oficios'
 import { setDemoSesion } from '../data/demoSesion'
 
 const PROVEEDOR: Record<string, string> = { google: 'Google', apple: 'Apple', email: 'tu correo' }
-
-const PLANS: { k: Plan; name: string; price: string; items: string[] }[] = [
-  { k: 'free', name: 'Gratis', price: '$0', items: ['Hasta 30 clientes', 'Lector básico de chats', 'Con anuncios'] },
-  { k: 'ink', name: isMimo ? 'Plus' : 'Ink', price: '$6.990/mes', items: ['Clientes ilimitados', 'IA lee tus chats', 'Sin anuncios', 'Wallet con sellos'] },
-  { k: 'pro', name: 'Pro', price: '$14.990/mes', items: [isMimo ? 'Todo Plus' : 'Todo Ink', 'Campañas', 'Varias personas en tu equipo', 'Reportes'] },
-]
 
 export default function Perfil() {
   const { db, run, mode } = useApp()
@@ -45,6 +40,15 @@ export default function Perfil() {
     <main className="app">
       <Top />
       <h1>Tu perfil</h1>
+      <Link to="/planes" className="card or tap" style={{ textDecoration: 'none', marginTop: 16 }}>
+        <div className="row between"><b>Plan {nombrePlan(db.artist.plan)}</b><span className="pill" style={{ background: 'var(--ink)', color: 'var(--bone)' }}>{db.artist.plan === 'pro' ? 'Todo incluido' : 'Ver planes →'}</span></div>
+        <span className="small mute">{db.artist.plan === 'pro' ? 'La IA lee tus chats y el asistente está activo.' : 'Pasa a Pro por $14.990 al mes: la IA lee tus chats y tienes el asistente.'}</span>
+      </Link>
+      <div className="list" style={{ marginTop: 12 }}>
+        <Link to="/whatsapp" className="item" style={{ textDecoration: 'none' }}><span className="grow"><span className="t">WhatsApp Business</span><span className="s">{db.artist.waConectado ? `Conectado · +${db.artist.whatsapp}` : 'Sin conectar'}</span></span><span className={`pill ${db.artist.waConectado ? 'li' : ''}`}>{db.artist.waConectado ? 'Activo' : 'Conectar'}</span></Link>
+        <Link to="/cuenta" className="item" style={{ textDecoration: 'none' }}><span className="grow"><span className="t">Cuenta y privacidad</span><span className="s">Contraseña, tus datos, eliminar cuenta</span></span><span className="mute">›</span></Link>
+        <Link to="/ayuda" className="item" style={{ textDecoration: 'none' }}><span className="grow"><span className="t">Ayuda</span><span className="s">Preguntas frecuentes y contacto</span></span><span className="mute">›</span></Link>
+      </div>
 
       <div className="sec">Tu QR y tu link</div>
       <div className="card bone">
@@ -65,7 +69,7 @@ export default function Perfil() {
           link={link} aviso={autoOf(db).avisos.find((x) => x.on && x.texto.trim())?.texto} />
       </div>
 
-      <div className="sec">Tus avisos para clientes</div>
+      <div className="sec" id="avisos">Tus avisos para clientes</div>
       <AutoMessagesSettings />
 
       <div className="sec">Datos</div>
@@ -96,20 +100,6 @@ export default function Perfil() {
         <label>Bio<textarea value={f.bio ?? ''} onChange={set('bio')} style={{ minHeight: 80 }} /></label>
         <button className="btn or full" onClick={() => { const { plan: _plan, id: _id, auto: _auto, oficio: _of, ...rest } = f; void _plan; void _id; void _auto; void _of; run((s) => s.updateArtist(rest), 'Perfil guardado') }}>Guardar</button>
         <span className="tiny mute">Abono por defecto: {clp(f.depositDefault)}</span>
-      </div>
-
-      <div className="sec" id="planes">Plan</div>
-      <div className="stack">
-        {PLANS.map((p) => (
-          <div key={p.k} className={`card ${db.artist.plan === p.k ? 'li' : ''}`}>
-            <div className="row between"><h3>{p.name}</h3><b>{p.price}</b></div>
-            <span className="small mute">{p.items.join(' · ')}</span>
-            {db.artist.plan === p.k ? <span className="pill" style={{ justifySelf: 'start' }}>Tu plan</span>
-              : mode === 'demo'
-                ? <button className="btn ghost sm" style={{ justifySelf: 'start' }} onClick={() => run((s) => s.updateArtist({ plan: p.k }), `Plan ${p.name} (demo)`)}>Probar en demo</button>
-                : <span className="tiny mute">Pagos con Flow: próximamente</span>}
-          </div>
-        ))}
       </div>
 
       <div className="sec">Cuenta</div>

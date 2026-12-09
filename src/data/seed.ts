@@ -32,7 +32,7 @@ export function seed(oficio: Oficio = 'tatuaje'): DB {
     artist: {
       id: 'demo-artist', slug: d.slug, name: d.name, studio: d.studio, city: 'Santiago',
       whatsapp: '56900000000', instagram: d.instagram, bio: d.bio,
-      plan: 'free', depositDefault: d.deposit, stampsForReward: 5, rewardText: o.p.premio, auto: structuredClone(o.auto),
+      plan: 'free', depositDefault: d.deposit, stampsForReward: 5, rewardText: o.p.premio, auto: structuredClone(o.auto), waConectado: true,
       ...(oficio === 'tatuaje' ? {} : { oficio }),
     },
     clients: [
