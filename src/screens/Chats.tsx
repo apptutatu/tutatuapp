@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../state'
 import { Top } from '../components/Top'
 import { Sheet } from '../components/Sheet'
+import { VerComoLeLlega } from '../components/ComoLeLlega'
 import { I } from '../components/Icons'
 import { initials, timeAgo } from '../lib/format'
 import { parseWhatsAppExport } from '../lib/extract'
@@ -20,6 +21,7 @@ export default function Chats() {
         <div className="row">{I.wa}<b>Tú cotizas y respondes, como siempre</b></div>
         <p className="small" style={{ opacity: .8 }}>Tus chats siguen en WhatsApp Business. La IA solo lee las conversaciones para anotar cotizaciones, fechas y abonos. Nunca escribe ni responde por ti.</p>
       </div>
+      <div style={{ marginTop: 12 }}><VerComoLeLlega /></div>
       <button className="btn li full" style={{ marginTop: 12 }} onClick={() => setPaste(true)}>{I.plus} Pegar un chat de WhatsApp</button>
 
       <div className="sec">Conversaciones</div>

@@ -6,6 +6,7 @@ import { useApp } from '../state'
 import { BRAND, isMimo } from '../brand/brand'
 import { OFICIOS, OFICIOS_MIMO, oficioDe, type Oficio } from '../lib/oficios'
 import type { Aviso } from '../lib/types'
+import { VerComoLeLlega } from '../components/ComoLeLlega'
 
 export const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
 const CUANDO: Record<string, string> = { horas: 'hora', dias: 'día', meses: 'mes' }
@@ -113,6 +114,7 @@ export default function Pasos({ onDone }: { onDone: () => void }) {
       <Puntos paso={4} />
       <h1>Tus avisos</h1>
       <p className="mute small">Los escribes tú y eliges cuáles salen. Llegan gratis a una tarjeta en el celular de tu cliente. Después puedes cambiar cuándo salen y sumar WhatsApp en tu perfil.</p>
+      <VerComoLeLlega titulo="Mira cómo le llegan a tu cliente" avisos={avisos} artista={f.studio || f.name} />
       <div className="stack">
         {avisos.map((a, i) => (
           <div key={a.id} className="card" style={{ opacity: a.on ? 1 : 0.6 }}>

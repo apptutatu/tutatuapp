@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { VerComoLeLlega } from './ComoLeLlega'
 import { useApp } from '../state'
 import { oficioDe, palabras } from '../lib/oficios'
 import { BRAND } from '../brand/brand'
@@ -56,6 +57,7 @@ export function AutoMessagesSettings() {
   return (
     <div className="stack">
       <p className="small mute">Tú sigues cotizando y respondiendo por WhatsApp como siempre: la IA solo lee el chat para anotar, nunca escribe por ti. Estos avisos los escribes tú y eliges cuándo salen. Le llegan a tu cliente como notificación de su tarjeta (Wallet), gratis y solo si aceptó. Si quieres, puedes mandar alguno también por WhatsApp.</p>
+      <VerComoLeLlega titulo="Ver cómo le llegan estos avisos" />
       {a.avisos.map((av, i) => (
         <AvisoCard key={av.id} despues={p.despues} a={av} set={(v) => setAviso(i, v)} remove={() => setA({ ...a, avisos: a.avisos.filter((_, j) => j !== i) })} />
       ))}
